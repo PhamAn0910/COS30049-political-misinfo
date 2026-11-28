@@ -1,0 +1,22 @@
+{
+ "split": "test",
+ "rows": 953,
+ "positives": 123,
+ "score": "softmax P(misinformation)",
+ "assignment1_target_roc_auc": 0.82,
+ "fp32": {
+  "roc_auc": 0.9375,
+  "average_precision": 0.8405
+ },
+ "int8": {
+  "roc_auc": 0.9366,
+  "average_precision": 0.8317
+ },
+ "check": {
+  "fp32_confusion_matrix_matches_distilbert_metrics": true,
+  "int8_accuracy": 0.9433
+ },
+ "versions": {
+  "torch": "2.14.1"
+ }
+}
