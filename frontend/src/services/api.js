@@ -29,4 +29,7 @@ export const getMetricsApi = () => apiClient.get('/metrics');
 export const getCascadeStatsApi = () => apiClient.get('/cascades/stats');
 export const getCascadeNetworkApi = () => apiClient.get('/cascades/network');
 
+export const getTopCommunitiesApi = () => apiClient.get('/cascades/communities');
+export const getCommunitySummaryApi = () => apiClient.get('/cascades/communities/summary');
+
 export default apiClient;
