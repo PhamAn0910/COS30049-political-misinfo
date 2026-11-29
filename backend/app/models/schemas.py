@@ -1,4 +1,4 @@
-# Role/Owner: Member 1 (Full-Stack & Integration Lead)
+# Role/Owner: Member 1 (Full-Stack & Integration Lead); analytics models added by Member 3
 # Core Responsibility: Request and response validation contracts for REST API endpoints
 # Key Interface/Contract: Consumed by routes/predict.py, routes/metrics.py, and routes/cascades.py
 
@@ -21,14 +21,36 @@ class PredictResponse(BaseModel):
     preprocessed_text: Optional[str] = Field(default=None, description="Normalized input text after pipeline")
 
 
+# ---------- Model metrics (GET /api/metrics) ----------
+
+class BaselineMetrics(BaseModel):
+    accuracy: float
+    precision: float
+    recall: float
+    macro_f1: float
+    roc_auc: float
+
+
+class EventMetrics(BaseModel):
+    event: str = Field(..., description="PHEME news event held out of training")
+    threads: int
+    distilbert_macro_f1: float
+    tfidf_macro_f1: float
+
+
 class MetricsResponse(BaseModel):
     accuracy: float
     precision: float
     recall: float
     macro_f1: float
+    roc_auc: Optional[float] = None  # None if reports/distilbert_roc_auc.json is not in the repo
     confusion_matrix: Dict[str, int]
     baseline_comparison: Dict[str, float]
+    tfidf: BaselineMetrics
+    per_event: List[EventMetrics]
 
+
+# ---------- Cascades and communities (GET /api/cascades/...) ----------
 
 class CascadeStatsResponse(BaseModel):
     total_cascades: int
@@ -53,3 +75,20 @@ class NetworkEdge(BaseModel):
 class CascadeNetworkResponse(BaseModel):
     nodes: List[NetworkNode]
     edges: List[NetworkEdge]
+
+
+class CommunityStat(BaseModel):
+    community: int
+    users: int
+    participations: int
+    false_share: float = Field(..., ge=0.0, le=1.0, description="Share of participations in false rumours")
+    top_event: str
+    event_purity: float
+    verified_share: float
+    median_followers: float
+
+
+class CommunitySummaryResponse(BaseModel):
+    communities: int
+    modularity: float
+    false_share_overall: float

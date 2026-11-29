@@ -1,31 +1,23 @@
 # Role/Owner: Member 3 (Analytics, Graph & Visualization Lead)
-# Core Responsibility: Endpoint handlers for model evaluation metrics, confusion matrix, and baseline comparisons
-# Key Interface/Contract: GET /metrics returning schemas.MetricsResponse, consumed by frontend useMetrics hook
+# Core Responsibility: Endpoint handler for model evaluation metrics, confusion matrix, and baseline comparisons
+# Key Interface/Contract: GET /metrics returning schemas.MetricsResponse, consumed by the frontend Analytics page
 
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
+
 from app.models.schemas import MetricsResponse
+from app.services.analytics import DataNotFoundError, get_model_metrics
 
 router = APIRouter(tags=["Metrics"])
 
 
 @router.get("/metrics", response_model=MetricsResponse)
-async def get_model_metrics():
+async def read_model_metrics():
     """
-    Retrieve model evaluation metrics including Accuracy, Precision, Recall, Macro F1, and Confusion Matrix.
+    Return the real test-split metrics from Assignment 2: DistilBERT, the TF-IDF baseline,
+    the confusion matrix, and Macro F1 on each held-out news event.
     """
-    return MetricsResponse(
-        accuracy=0.88,
-        precision=0.86,
-        recall=0.89,
-        macro_f1=0.875,
-        confusion_matrix={
-            "true_positive": 450,
-            "false_positive": 65,
-            "true_negative": 430,
-            "false_negative": 55,
-        },
-        baseline_comparison={
-            "distilbert_macro_f1": 0.875,
-            "tfidf_logreg_macro_f1": 0.712,
-        },
-    )
+    try:
+        return get_model_metrics()
+    except DataNotFoundError as exc:
+        # 503 = the server is running but the data it needs is missing
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
