@@ -8,7 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
 from app.services.inference import load_models
-from app.routes import predict, metrics, cascades
+from app.routes import predict, metrics, cascades, batch
 
 
 @asynccontextmanager
@@ -38,7 +38,7 @@ app.add_middleware(
 app.include_router(predict.router, prefix="/api")
 app.include_router(metrics.router, prefix="/api")
 app.include_router(cascades.router, prefix="/api")
-
+app.include_router(batch.router, prefix="/api")
 
 @app.get("/api/health")
 async def health_check():
