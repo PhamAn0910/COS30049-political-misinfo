@@ -5,8 +5,9 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import * as d3 from 'd3';
-import { ZoomIn, ZoomOut, RotateCcw } from 'lucide-react';
+import { ZoomIn, ZoomOut, RotateCcw, Download } from 'lucide-react';
 import { COLORS, communityColor } from './chartTheme.js';
+import { downloadTextFile } from '../../utils/download.js';
 
 const VERACITY_COLOR = { factual: COLORS.good, misinformation: COLORS.bad };
 
@@ -239,6 +240,21 @@ export default function NetworkGraph({
     d3.select(svgRef.current).transition().duration(300).call(zoomRef.current.transform, d3.zoomIdentity);
   }, []);
 
+  // Save what is on screen now (including the current zoom and pan) as a standalone SVG picture.
+  const exportSvg = useCallback(() => {
+    const svgEl = svgRef.current;
+    if (!svgEl || nodes.length === 0) return;
+    const clone = svgEl.cloneNode(true);
+    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    // The page is dark, so the picture gets the same dark background instead of a transparent one.
+    const background = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    background.setAttribute('width', '100%');
+    background.setAttribute('height', '100%');
+    background.setAttribute('fill', '#0f172a');
+    clone.insertBefore(background, clone.firstChild);
+    downloadTextFile('echo-chamber-graph.svg', new XMLSerializer().serializeToString(clone), 'image/svg+xml;charset=utf-8');
+  }, [nodes.length]);
+
   const buttonClass =
     'rounded-md border border-slate-300 p-1.5 text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800';
 
@@ -257,6 +273,9 @@ export default function NetworkGraph({
           </button>
           <button type="button" className={buttonClass} onClick={resetView} title="Reset view" aria-label="Reset view">
             <RotateCcw size={16} />
+          </button>
+          <button type="button" className={buttonClass} onClick={exportSvg} title="Download as SVG" aria-label="Download the graph as an SVG image">
+            <Download size={16} />
           </button>
         </div>
       </div>
