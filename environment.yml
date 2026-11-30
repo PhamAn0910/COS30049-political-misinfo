@@ -1,0 +1,16 @@
+# Conda environment for the Assignment 2 notebooks and the backend API.
+# Create it from the repo root with:  conda env create -f environment.yml
+# The library list lives in backend/requirements.txt, so it is kept in one place.
+name: ml-env
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pip
+  - jupyterlab
+  - ipykernel
+  - pip:
+      # The versions the saved models were built and tested with; newer torch may drop torch.ao.quantization.
+      - torch==2.14.1
+      - transformers==5.18.0
+      - -r backend/requirements.txt
