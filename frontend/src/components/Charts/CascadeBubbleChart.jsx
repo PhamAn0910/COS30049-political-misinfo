@@ -1,38 +1,68 @@
 // Role/Owner: Member 3 (Analytics, Graph & Visualization Lead)
-// Core Responsibility: Scatter/Bubble chart mapping rumor probability against cascade spread velocity
-// Key Interface/Contract: Accepts `{ data }` array; renders Recharts `<ScatterChart>` with Z-axis bubble sizing
+// Core Responsibility: Bubble chart of the Louvain communities with the highest false-rumour share (real data from /api/cascades/communities)
+// Key Interface/Contract: Accepts `{ communities, overallFalseShare }`; x = users, y = false share %, bubble size = participations
 
 import React from 'react';
-import { ResponsiveContainer, ScatterChart, Scatter, XAxis, YAxis, ZAxis, Tooltip, CartesianGrid } from 'recharts';
+import { ResponsiveContainer, ScatterChart, Scatter, XAxis, YAxis, ZAxis, Tooltip, CartesianGrid, ReferenceLine } from 'recharts';
+import ChartCard from './ChartCard.jsx';
+import { COLORS, tooltipProps } from './chartTheme.js';
 
-export default function CascadeBubbleChart({ data = [] }) {
-  const sampleData = [
-    { probability: 0.85, velocity: 42, reach: 5000, event: 'Ferguson' },
-    { probability: 0.15, velocity: 12, reach: 1200, event: 'Ferguson' },
-    { probability: 0.92, velocity: 65, reach: 8500, event: 'Ottawa' },
-    { probability: 0.30, velocity: 8, reach: 600, event: 'Putin' },
-    { probability: 0.78, velocity: 34, reach: 3200, event: 'Charlie Hebdo' },
-  ];
+// Custom tooltip: shows everything we know about the hovered community.
+function CommunityTooltip({ active, payload }) {
+  if (!active || !payload || payload.length === 0) return null;
+  const c = payload[0].payload;
+  return (
+    <div style={tooltipProps.contentStyle} className="p-2 text-slate-200">
+      <div className="font-semibold">Community {c.community}</div>
+      <div>False-rumour share: {c.falsePct.toFixed(1)}%</div>
+      <div>Users: {c.users}</div>
+      <div>Participations: {c.participations}</div>
+      <div>Main event: {c.topEvent} ({c.purity.toFixed(0)}% of its users)</div>
+      <div>Verified users: {c.verified.toFixed(1)}%</div>
+    </div>
+  );
+}
 
-  const chartData = data.length > 0 ? data : sampleData;
+export default function CascadeBubbleChart({ communities = [], overallFalseShare }) {
+  const data = communities.map((c) => ({
+    community: c.community,
+    users: c.users,
+    falsePct: c.false_share * 100,
+    participations: c.participations,
+    topEvent: c.top_event,
+    purity: c.event_purity * 100,
+    verified: c.verified_share * 100,
+  }));
+
+  // Y axis: round the top up to a multiple of 5 and tick every 5%, so labels are clean (0%, 5%, 10%...)
+  const maxY = Math.max(5, Math.ceil((Math.max(0, ...data.map((d) => d.falsePct)) + 3) / 5) * 5);
+  const yTicks = Array.from({ length: maxY / 5 + 1 }, (_, i) => i * 5);
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-950">
-      <h4 className="mb-4 text-sm font-semibold text-slate-700 dark:text-slate-300">
-        Cascade Velocity vs. Rumor Probability
-      </h4>
-      <div className="h-64 w-full">
+    <ChartCard
+      title="Communities Most Exposed to False Rumours"
+      subtitle="Top Louvain communities by false-rumour share. Bubble size = number of participations. The dashed line is the overall share."
+      empty={data.length === 0}
+    >
+      <div className="h-72 w-full">
         <ResponsiveContainer width="100%" height="100%">
-          <ScatterChart margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+          <ScatterChart margin={{ top: 10, right: 20, left: 0, bottom: 25 }}>
             <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
-            <XAxis type="number" dataKey="probability" name="Rumor Probability" domain={[0, 1]} tick={{ fontSize: 11 }} />
-            <YAxis type="number" dataKey="velocity" name="Retweets/Hour" tick={{ fontSize: 11 }} />
-            <ZAxis type="number" dataKey="reach" range={[50, 400]} name="Total Reach" />
-            <Tooltip cursor={{ strokeDasharray: '3 3' }} />
-            <Scatter name="Cascades" data={chartData} fill="#ef4444" />
+            <XAxis type="number" dataKey="users" name="Users" tick={{ fontSize: 11 }}
+              label={{ value: 'Users in community', position: 'insideBottom', offset: -12, fontSize: 11 }} />
+            <YAxis type="number" dataKey="falsePct" name="False share" tick={{ fontSize: 11 }} allowDecimals={false}
+              tickFormatter={(v) => `${v}%`} domain={[0, maxY]} ticks={yTicks}
+              label={{ value: 'False-rumour share (%)', angle: -90, position: 'insideLeft', offset: 10, fontSize: 11 }} />
+            <ZAxis type="number" dataKey="participations" range={[100, 600]} name="Participations" />
+            <Tooltip content={<CommunityTooltip />} cursor={{ strokeDasharray: '3 3' }} />
+            {overallFalseShare != null && (
+              <ReferenceLine y={overallFalseShare * 100} stroke={COLORS.warn} strokeDasharray="4 4"
+                label={{ value: `overall ${(overallFalseShare * 100).toFixed(1)}%`, fontSize: 10, fill: COLORS.warn, position: 'insideTopRight' }} />
+            )}
+            <Scatter name="Communities" data={data} fill={COLORS.bad} fillOpacity={0.7} isAnimationActive={false} />
           </ScatterChart>
         </ResponsiveContainer>
       </div>
-    </div>
+    </ChartCard>
   );
 }
