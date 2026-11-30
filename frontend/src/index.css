@@ -1,10 +1,26 @@
 /*
  * Role/Owner: Member 1 (Full-Stack & Integration Lead)
- * Core Responsibility: Tailwind CSS base/components/utilities directives and global styling
+ * Core Responsibility: Tailwind CSS import, design tokens (brand colours) and global styling
  * Key Interface/Contract: Imported by `src/main.jsx` for global application-wide presentation
  */
 
 @import "tailwindcss";
+
+/*
+ * Design tokens. Tailwind v4 reads them from here, not from a tailwind.config.js file.
+ * Each --color-brand-N variable creates the bg-brand-N, text-brand-N, border-brand-N... classes.
+ * The brand palette is Tailwind's sky scale. Dark mode still follows the operating system setting.
+ */
+@theme {
+  --color-brand-50: #f0f9ff;
+  --color-brand-100: #e0f2fe;
+  --color-brand-400: #38bdf8;
+  --color-brand-500: #0ea5e9;
+  --color-brand-600: #0284c7;
+  --color-brand-700: #0369a1;
+  --color-brand-900: #0c4a6e;
+  --color-brand-950: #082f49;
+}
 
 :root {
   font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
