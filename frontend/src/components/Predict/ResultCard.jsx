@@ -31,9 +31,14 @@ export default function ResultCard({ result }) {
           <div className="flex items-center space-x-3 pt-2">
             <SpreadRiskBadge riskLevel={result.spread_risk} />
             <span className="text-xs text-slate-500">
-              Estimated Reach: ~{result.expected_reach?.toLocaleString()} users
+              Estimated reach: ~{result.expected_reach?.toLocaleString()} users join the thread
             </span>
           </div>
+          {/* The Ridge model is trained on PHEME threads, which are small, so reach is a few to a few dozen users. */}
+          <p className="text-xs text-slate-500 max-w-md">
+            Spread risk compares this author&apos;s expected thread size with real PHEME threads: Low, Moderate and
+            High each cover about a third of them. It is based on followers and verified status only.
+          </p>
         </div>
         <ConfidenceGauge score={result.veracity_score} isMisinfo={isMisinfo} />
       </div>
