@@ -2,13 +2,187 @@
  * Role/Owner: Member 2 (ML & Data Engineering Lead)
  * Core Responsibility: Design system A (Eilo) token values, scoped to the /preview/eilo trial
  * Key Interface/Contract: Overrides the --ds-* variables defined in src/index.css, only inside [data-ds="eilo"].
- *   Loaded with the trial's page chunk, so the real app never downloads it. Values come from docs/design-refs/eilo-dashboard/README.md.
+ *   Loaded with the trial's page chunk, so the real app never downloads it. Values come from
+ *   docs/design-refs/eilo-dashboard/README.md; greys are darkened from the shot until they pass WCAG AA.
+ *
+ * Brief
+ *   Register:  Product
+ *   Scene:     A student, tutor or marker checks a news claim on a laptop or phone, in daylight, wanting a calm
+ *              answer they can read at a glance.
+ *   Direction: Soft pastel work board: flat grey tiles, one yellow and one pink card, so the verdict feels
+ *              approachable rather than alarming.
+ *   Color:     Committed in two cards only; canvas #e9e8ed with a faint yellow, pink and lavender wash;
+ *              ink #1c1c1e. Red and green mean verdicts only.
+ *   Type:      Plus Jakarta Sans (one family); big figures in regular weight; two-tone titles.
+ *   Signature: Two-tone titles and big plain numbers on a yellow card.
+ *   Dials:     variance 4, motion 3, density 5
  */
 
 [data-ds="eilo"] {
-  /* Light values go here. */
+  /* Trial-only colours for the whole-card fills and the grey half of two-tone titles. */
+  --eilo-yellow: #fdf377;
+  --eilo-yellow-ink: #1c1c1e;
+  --eilo-pink: #f7d1e0;
+  --eilo-lavender: #dcd9ec;
+  --eilo-title-grey: #7a7880;
+  --eilo-dot: #e5484d;
+
+  --ds-canvas: #e9e8ed;
+  --ds-surface: #ffffff;
+  --ds-surface-raised: #f4f3f6;
+  --ds-surface-subtle: #f1f0f4;
+  --ds-surface-veil: rgb(255 255 255 / 0.72);
+  --ds-muted: #e6e5ea;
+  --ds-track: #dcdbe1;
+  --ds-hover: #e6e5ea;
+  --ds-disabled: #d6d5db;
+
+  --ds-line: #e1e0e6;
+  --ds-line-soft: #ecebf0;
+  --ds-line-strong: #cfced5;
+
+  --ds-fg: #1c1c1e;
+  --ds-fg-secondary: #2c2c30;
+  --ds-fg-control: #3a393f;
+  --ds-fg-muted: #56555b;
+  --ds-fg-subtle: #5f5e64;
+  --ds-fg-faint: #5f5e64;
+  --ds-fg-hint: #66656b;
+
+  /* The primary action is near-black, as in the shot's square buttons. */
+  --ds-accent: #1c1c1e;
+  --ds-accent-hover: #3a393f;
+  --ds-accent-ring: #1c1c1e;
+  --ds-accent-text: #1c1c1e;
+  --ds-accent-soft: #f7d1e0;
+  --ds-on-accent: #ffffff;
+
+  --ds-misinfo: #e5484d;
+  --ds-misinfo-strong: #c9302c;
+  --ds-misinfo-title: #a61b1b;
+  --ds-misinfo-text: #9f1d22;
+  --ds-misinfo-soft: #fbe1e2;
+  --ds-misinfo-wash: #fdf0f0;
+  --ds-misinfo-tint: #fff7f7;
+  --ds-misinfo-line: #f3c3c5;
+  --ds-misinfo-edge: #e98a8d;
+  --ds-factual: #2fa36b;
+  --ds-factual-title: #0d6b3c;
+  --ds-factual-text: #0d6b3c;
+  --ds-factual-soft: #ddf3e6;
+  --ds-factual-tint: #f5fbf7;
+  --ds-factual-line: #b9e2c9;
+  --ds-caution: #f0b429;
+  --ds-caution-text: #7a4300;
+  --ds-caution-soft: #fdf0cc;
+  --ds-caution-wash: #fff8e1;
+  --ds-caution-line: #f3dc9a;
+
+  --ds-chart-misinfo: #e5484d;
+  --ds-chart-factual: #2fa36b;
+  --ds-chart-guide: #a4a2a5;
+
+  --ds-radius-control: 6px;
+  --ds-radius-card: 8px;
+  --ds-font-sans: "Plus Jakarta Sans Variable", system-ui, sans-serif;
+  --ds-ease-standard: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+
+  /* The pastel wash from the shot, behind everything. Fixed, so it does not stretch with long pages. */
+  background-image:
+    radial-gradient(55% 45% at 0% 0%, rgb(253 243 119 / 0.32), transparent 70%),
+    radial-gradient(45% 50% at 100% 25%, rgb(247 209 224 / 0.55), transparent 70%),
+    radial-gradient(60% 55% at 55% 100%, rgb(220 217 236 / 0.75), transparent 70%);
+  background-attachment: fixed;
 }
 
+/* Dark: flat surfaces (the wash looks muddy on black); the yellow card keeps its colour with dark ink. */
 .dark [data-ds="eilo"] {
-  /* Dark values go here. */
+  --eilo-pink: #3b2a33;
+  --eilo-lavender: #26243a;
+  --eilo-title-grey: #8f8d95;
+  --eilo-dot: #f0555a;
+
+  --ds-canvas: #141416;
+  --ds-surface: #1c1c1f;
+  --ds-surface-raised: #242428;
+  --ds-surface-subtle: #222226;
+  --ds-surface-veil: rgb(255 255 255 / 0.03);
+  --ds-muted: #2a2a2f;
+  --ds-track: #2f2f35;
+  --ds-hover: #27272c;
+  --ds-disabled: #2f2f35;
+
+  --ds-line: #2c2c31;
+  --ds-line-soft: #242428;
+  --ds-line-strong: #3a3a40;
+
+  --ds-fg: #f2f1f4;
+  --ds-fg-secondary: #dcdbe0;
+  --ds-fg-control: #c9c8ce;
+  --ds-fg-muted: #a3a2a8;
+  --ds-fg-subtle: #98979d;
+  --ds-fg-faint: #8e8d93;
+  --ds-fg-hint: #8e8d93;
+
+  /* In dark mode the primary action turns yellow with dark ink, like the shot's secondary square button. */
+  --ds-accent: #fdf377;
+  --ds-accent-hover: #fff7a8;
+  --ds-accent-ring: #fdf377;
+  --ds-accent-text: #fdf377;
+  --ds-accent-soft: #3b2a33;
+  --ds-on-accent: #1c1c1e;
+
+  --ds-misinfo: #f0555a;
+  --ds-misinfo-strong: #f26b70;
+  --ds-misinfo-title: #ff8a8f;
+  --ds-misinfo-text: #ffb3b6;
+  --ds-misinfo-soft: #3d1d20;
+  --ds-misinfo-wash: rgb(229 72 77 / 0.12);
+  --ds-misinfo-tint: rgb(229 72 77 / 0.06);
+  --ds-misinfo-line: #5c2a2d;
+  --ds-misinfo-edge: #a8474b;
+  --ds-factual: #3fbf7f;
+  --ds-factual-title: #4fd18b;
+  --ds-factual-text: #8fe3b5;
+  --ds-factual-soft: #173826;
+  --ds-factual-tint: rgb(63 191 127 / 0.06);
+  --ds-factual-line: #1f4a33;
+  --ds-caution: #f5b94a;
+  --ds-caution-text: #f5d08a;
+  --ds-caution-soft: #3a2c10;
+  --ds-caution-wash: rgb(245 185 74 / 0.12);
+  --ds-caution-line: #5a4416;
+
+  --ds-chart-misinfo: #f0555a;
+  --ds-chart-factual: #3fbf7f;
+  --ds-chart-guide: #5f5e64;
+
+  background-image: none;
+}
+
+/*
+ * Inside the yellow card the ink is always dark, in both themes, so the text, verdict colours and badges keep their
+ * light-mode values there. Custom properties set on the card itself win over the inherited theme values.
+ */
+[data-ds="eilo"] .eilo-on-yellow {
+  --ds-fg: #1c1c1e;
+  --ds-fg-secondary: #2c2c30;
+  --ds-fg-muted: #46454b;
+  --ds-fg-subtle: #4f4e54;
+  --ds-fg-faint: #4f4e54;
+  --ds-track: rgb(28 28 30 / 0.18);
+  --ds-accent-ring: #1c1c1e;
+  --ds-misinfo-title: #a61b1b;
+  --ds-misinfo-text: #9f1d22;
+  --ds-misinfo-soft: #fbe1e2;
+  --ds-misinfo-line: #f3c3c5;
+  --ds-factual-title: #0d6b3c;
+  --ds-factual-text: #0d6b3c;
+  --ds-factual-soft: #ddf3e6;
+  --ds-factual-line: #b9e2c9;
+  --ds-caution-text: #7a4300;
+  --ds-caution-soft: #fdf0cc;
+  --ds-caution-line: #f3dc9a;
+  --eilo-dot: #e5484d;
+  color: var(--ds-fg);
 }

@@ -10,7 +10,7 @@ import PredictionHistory from '../components/Predict/PredictionHistory.jsx';
 import LoadingSpinner from '../components/common/LoadingSpinner.jsx';
 import { useCheckClaim } from '../hooks/useCheckClaim.js';
 
-function ServerStatusBanner({ isChecking, onRetry }) {
+export function ServerStatusBanner({ isChecking, onRetry }) {
   if (isChecking) {
     return (
       <div

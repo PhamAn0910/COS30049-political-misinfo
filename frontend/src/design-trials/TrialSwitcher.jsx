@@ -8,7 +8,7 @@ import { TRIALS } from './trials.js';
 
 const linkClass = ({ isActive }) =>
   `inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-4 text-xs font-semibold transition-colors ${
-    isActive ? 'bg-accent text-on-accent' : 'text-fg-muted hover:bg-hover hover:text-fg'
+    isActive ? 'bg-accent-hover text-on-accent' : 'text-fg-muted hover:bg-hover hover:text-fg'
   }`;
 
 export default function TrialSwitcher() {
@@ -28,7 +28,7 @@ export default function TrialSwitcher() {
             {t.label}
           </NavLink>
         ))}
-        <span id="trial-switcher-note" className="hidden pr-3 pl-1 text-xs text-fg-faint lg:inline">
+        <span id="trial-switcher-note" className="hidden pr-3 pl-1 text-xs text-fg-muted lg:inline">
           Only Check a claim is restyled; other pages open in the current design.
         </span>
       </div>
