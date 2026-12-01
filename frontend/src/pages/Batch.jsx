@@ -177,6 +177,9 @@ export default function Batch() {
             {problems > 0 && <>, <strong className="text-amber-500">{problems}</strong> with a problem (they will be skipped)</>}.
           </p>
           {problems > 0 && (
+            <p className="mt-1 text-xs text-slate-500">Row numbers match your spreadsheet, where row 1 is the header.</p>
+          )}
+          {problems > 0 && (
             <ul className="mt-2 list-disc pl-5 text-xs text-amber-500">
               {rows.filter((r) => r.error).slice(0, 5).map((r) => (
                 <li key={r.row}>Row {r.row}: {r.error}</li>
@@ -310,7 +313,7 @@ export default function Batch() {
                   }}
                   className="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
                 >
-                  <option value="row">Row number</option>
+                  <option value="row">Spreadsheet row</option>
                   <option value="confidence">Confidence (high first)</option>
                 </select>
               </label>
@@ -320,7 +323,7 @@ export default function Batch() {
               <table className="w-full text-left text-xs">
                 <thead className="text-slate-500">
                   <tr>
-                    <th className="px-3 py-2">Row</th>
+                    <th className="px-3 py-2" title="Row in your spreadsheet (row 1 is the header)">Row</th>
                     <th className="px-3 py-2">Text</th>
                     <th className="px-3 py-2">Verdict</th>
                     <th className="px-3 py-2">Confidence</th>

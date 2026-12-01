@@ -1,6 +1,6 @@
 // Role/Owner: Member 3 (Analytics, Graph & Visualization Lead)
 // Core Responsibility: Social graph exploration page: filters, search, colour mode, legend, summary numbers and a details panel
-// Key Interface/Contract: Integrates the `useCascades` hook (GET /api/cascades/network and /communities/summary) with `NetworkGraph.jsx`
+// Key Interface/Contract: Integrates the `useCascades` hook (GET /api/cascades/network, required, and /communities/summary, optional) with `NetworkGraph.jsx`
 
 import React, { useMemo, useState } from 'react';
 import NetworkGraph from '../components/Charts/NetworkGraph.jsx';
@@ -21,8 +21,12 @@ function Stat({ label, value }) {
   );
 }
 
+// The graph is required; the community summary only feeds the note under the side panel, so the page still works without it.
+const NETWORK_PARTS = ['network', 'summary'];
+
 export default function Network() {
-  const { network, communitySummary, loading, error, refetch } = useCascades();
+  const { network, communitySummary, loading, errors, refetch } = useCascades(NETWORK_PARTS);
+  const error = errors.network;
   const [veracity, setVeracity] = useState('all');     // 'all' | 'factual' | 'misinformation'
   const [community, setCommunity] = useState('all');   // 'all' | community id
   const [colorBy, setColorBy] = useState('community'); // 'community' | 'veracity'
