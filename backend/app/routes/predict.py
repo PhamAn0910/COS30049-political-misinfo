@@ -16,8 +16,9 @@ async def predict(request: Request, body: PredictRequest):
     """
     Classify a political claim as Factual or Misinformation and estimate spread risk.
     """
-    if not body.text or not body.text.strip():
-        raise HTTPException(status_code=400, detail="Text input cannot be empty.")
+    # The schema counts raw characters; padding with spaces must not get a too-short claim through.
+    if len(body.text.strip()) < 5:
+        raise HTTPException(status_code=400, detail="Text must be at least 5 characters long.")
 
     if len(body.text) > 5000:
         raise HTTPException(status_code=400, detail="Text exceeds 5000 character limit.")
