@@ -112,6 +112,16 @@ def test_api_returns_503_without_model(missing_model_path):
         assert client.get("/api/health").status_code == 200
 
 
+def test_api_rejects_claims_shorter_than_five_characters(missing_model_path):
+    with TestClient(app) as client:
+        assert client.post("/api/predict", json={"text": "abcd"}).status_code == 422
+        padded = client.post("/api/predict", json={"text": "  ab    "})
+        assert padded.status_code == 400
+        assert "at least 5 characters" in padded.json()["detail"]
+        assert client.post("/api/predict", json={"text": "x" * 5001}).status_code == 422
+        assert client.post("/api/predict", json={"text": "hello", "user_followers": -1}).status_code == 422
+
+
 @requires_real_model
 def test_real_artifact_predicts_control_sentence():
     models = load_models()

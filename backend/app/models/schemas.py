@@ -7,7 +7,7 @@ from pydantic import BaseModel, Field
 
 
 class PredictRequest(BaseModel):
-    text: str = Field(..., min_length=1, max_length=5000, description="Claim or tweet text to analyze")
+    text: str = Field(..., min_length=5, max_length=5000, description="Claim or tweet text to analyze (5 to 5000 characters)")
     user_followers: Optional[int] = Field(default=1000, ge=0, description="Follower count for cascade estimation")
     user_verified: Optional[bool] = Field(default=False, description="Verification status of the author")
 
