@@ -1,0 +1,14 @@
+/*
+ * Role/Owner: Member 2 (ML & Data Engineering Lead)
+ * Core Responsibility: Design system A (Eilo) token values, scoped to the /preview/eilo trial
+ * Key Interface/Contract: Overrides the --ds-* variables defined in src/index.css, only inside [data-ds="eilo"].
+ *   Loaded with the trial's page chunk, so the real app never downloads it. Values come from docs/design-refs/eilo-dashboard/README.md.
+ */
+
+[data-ds="eilo"] {
+  /* Light values go here. */
+}
+
+.dark [data-ds="eilo"] {
+  /* Dark values go here. */
+}

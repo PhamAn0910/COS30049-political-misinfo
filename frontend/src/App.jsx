@@ -1,6 +1,7 @@
 // Role/Owner: Member 1 (Full-Stack & Integration Lead); URL routing by Member 2
 // Core Responsibility: Main application component: URL routes, page titles and top-level layout composition
-// Key Interface/Contract: One route per entry in components/Layout/navItems.js, plus a not-found page for any other URL
+// Key Interface/Contract: One route per entry in components/Layout/navItems.js, plus a not-found page for any other URL.
+//   Design-trial previews (design-trials/trials.js, temporary) render outside the normal layout.
 
 import React, { useEffect } from "react";
 import { Routes, Route, useLocation } from "react-router-dom";
@@ -14,6 +15,8 @@ import Network from "./pages/Network.jsx";
 import About from "./pages/About.jsx";
 import Batch from "./pages/Batch.jsx";
 import NotFound from "./pages/NotFound.jsx";
+import TrialPage from "./design-trials/TrialPage.jsx";
+import { findTrial } from "./design-trials/trials.js";
 
 const PAGES = {
   "/": Dashboard,
@@ -27,7 +30,7 @@ const PAGES = {
 function RouteEffects() {
   const { pathname } = useLocation();
   useEffect(() => {
-    const item = NAV_ITEMS.find((i) => i.path === pathname);
+    const item = NAV_ITEMS.find((i) => i.path === pathname) ?? findTrial(pathname);
     document.title = `${item ? item.title : "Page not found"} | ${APP_NAME}`;
     window.scrollTo(0, 0);
   }, [pathname]);
@@ -36,6 +39,16 @@ function RouteEffects() {
 
 export default function App() {
   const { pathname } = useLocation();
+  const trial = findTrial(pathname);
+
+  if (trial) {
+    return (
+      <>
+        <RouteEffects />
+        <TrialPage trial={trial} />
+      </>
+    );
+  }
 
   return (
     <div className="flex min-h-screen flex-col bg-canvas text-fg">

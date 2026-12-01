@@ -1,0 +1,14 @@
+/*
+ * Role/Owner: Member 2 (ML & Data Engineering Lead)
+ * Core Responsibility: Design system B (Linear) token values, scoped to the /preview/linear trial
+ * Key Interface/Contract: Overrides the --ds-* variables defined in src/index.css, only inside [data-ds="linear"].
+ *   Loaded with the trial's page chunk, so the real app never downloads it. Values come from docs/design-refs/linear/README.md.
+ */
+
+[data-ds="linear"] {
+  /* Light values go here. */
+}
+
+.dark [data-ds="linear"] {
+  /* Dark values go here. */
+}
