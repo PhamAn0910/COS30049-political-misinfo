@@ -1,7 +1,7 @@
 # Role/Owner: Member 3 (Analytics, Graph & Visualization Lead)
 # Core Responsibility: Validate and score many claims at once, sharing the preprocessing and spread logic of POST /api/predict
 # Key Interface/Contract: `predict_batch(items, model, tokenizer, spread_model)` consumed by routes/batch.py;
-#   raises ModelNotLoadedError when the veracity model is missing
+#   raises ModelNotLoadedError when the veracity model or the spread model is missing
 
 import re
 from typing import Any, List, Optional, Tuple
@@ -50,6 +50,8 @@ def predict_batch(items: List[BatchItem], model: Any, tokenizer: Any, spread_mod
     """Analyse every item and return one result per item, in the same order as the input."""
     if model is None or tokenizer is None:
         raise ModelNotLoadedError(f"Veracity model is not loaded. See {ARTIFACTS_DOC}.")
+    if not spread_model:
+        raise ModelNotLoadedError(f"Spread model (spread_regressor.joblib) is not loaded. See {ARTIFACTS_DOC}.")
 
     labels = _labels(model)
     results: List[Optional[BatchRowResult]] = [None] * len(items)

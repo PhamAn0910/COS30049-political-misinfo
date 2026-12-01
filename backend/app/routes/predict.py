@@ -31,14 +31,13 @@ async def predict(request: Request, body: PredictRequest):
             models.get("distilbert"),
             models.get("tokenizer"),
         )
+        spread_result = predict_spread(
+            user_followers=body.user_followers,
+            user_verified=body.user_verified,
+            model=models.get("spread_regressor"),
+        )
     except ModelNotLoadedError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
-
-    spread_result = predict_spread(
-        user_followers=body.user_followers,
-        user_verified=body.user_verified,
-        model=models.get("spread_regressor"),
-    )
 
     return PredictResponse(
         veracity_label=veracity_result.get("label", "factual"),
