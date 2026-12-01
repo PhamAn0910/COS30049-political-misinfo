@@ -1,39 +1,55 @@
-# Political and Breaking News Misinformation Detection (COS30049 Assignment 2, Group 1)
+# Political and Breaking News Misinformation Detection (COS30049 Assignment 3, Group 1)
 
-This project is the machine learning core of a misinformation detection dashboard. It has three parts:
+A web app that checks whether a political claim or a breaking-news tweet reads like misinformation, and estimates how
+far it might spread. A React front end talks to a FastAPI back end, which runs the models trained in Assignment 2:
 
-- **Classification**: a DistilBERT model (quantized to INT8) labels a short post or political claim as factual or
-  misinformation. A TF-IDF and Logistic Regression model is the baseline.
-- **Clustering**: Louvain and K-Means group the users of the PHEME reply network into communities.
-- **Regression**: two Ridge models estimate how many users a post will reach, and turn that into a Low, Moderate or
-  High spread risk.
+- **Classification**: a fine-tuned DistilBERT (quantized to INT8) labels the text as factual or misinformation. A TF-IDF
+  and Logistic Regression model runs on the same text so the two can be compared.
+- **Regression**: a Ridge model estimates how many users would join the reply thread and turns that into a Low,
+  Moderate or High spread risk.
+- **Clustering**: Louvain communities of the PHEME reply network, shown as an interactive echo-chamber graph.
 
-## What is in the zip
+## What the app does
+
+| Page | URL | What you can do |
+|---|---|---|
+| Check a claim | `/` | Type or pick a sample claim, get the verdict, confidence, spread risk and the TF-IDF verdict side by side. Every check is added to a "Recent checks" table and a chart that update straight away; the list can be exported as CSV or cleared. |
+| Batch check | `/batch` | Upload a CSV of up to 500 claims, see a verdict split and spread-risk chart, filter and sort the table, export the results. |
+| Model insights | `/model` | Test-set scores, radar chart, confusion matrix, scores on unseen news events, cascades per event and the most misinformation-prone communities. |
+| Echo chambers | `/network` | Zoom, pan, drag, filter and search a D3 graph of users and replies; export it as SVG. |
+| About | `/about` | How the system works and what its limits are. |
+
+Every page has its own URL, so refresh, the Back button and shared links work. The menu folds into a button on
+screens narrower than 768 px, and the moon/sun button in the top bar switches between light and dark mode.
+
+## Folder layout
 
 | Folder or file | Contents |
 |---|---|
-| `backend/notebooks/` | Notebooks 01 to 07: data exploration, preprocessing, the TF-IDF baseline, DistilBERT fine-tuning, quantization, community detection and spread prediction |
-| `backend/data/processed/` | The processed datasets the final models use: `train.csv`, `val.csv`, `test.csv`, `cascade_features.csv`, `pheme_interactions.csv.gz`, `network_sample.json` |
-| `backend/data/eval/contrast_set.csv` | The 40-pair contrast set, used for evaluation only |
-| `backend/models/` | The final models: `distilbert_quantized.pt` with `distilbert_tokenizer/`, `tfidf_logreg.joblib`, `community_clusters.joblib`, `spread_regressor.joblib` |
-| `backend/reports/` | Metrics and summaries written by the notebooks (`*_metrics.json`, `*.md`) |
-| `backend/app/` | The FastAPI service that loads the models and serves predictions |
-| `backend/scripts/` | `extract_pheme_interactions.py` (builds the interaction table from the raw PHEME release) and helper scripts |
-| `backend/tests/` | Tests for the text cleaner and the model loader |
+| `frontend/` | React 18 + Vite app (Tailwind CSS v4, Recharts, D3, axios, react-router) |
+| `backend/app/` | FastAPI service: `routes/` (endpoints), `services/` (models, history, analytics), `models/` (request and response schemas) |
+| `backend/models/` | The trained models the API loads: `distilbert_quantized.pt` with `distilbert_tokenizer/`, `tfidf_logreg.joblib`, `spread_regressor.joblib`, `community_clusters.joblib` |
+| `backend/data/processed/`, `backend/reports/` | Processed datasets and the metrics files the analytics endpoints read |
+| `backend/tests/` | pytest suite for the API, models and helpers |
+| `backend/notebooks/` | Assignment 2 notebooks 01 to 07 that built the data and models |
+| `docs/api-reference.md` | Every endpoint with its request and response JSON |
 
-The raw PHEME release (about 100,000 JSON files) and the full-precision DistilBERT checkpoint are not included
-because of their size. Neither is needed to run the notebooks from the processed data or to make predictions.
+## Requirements
 
-## 1. Set up the environment with conda
+- Conda (Anaconda or Miniconda) for Python 3.11 and the ML libraries.
+- Node.js 20.19 or newer (Vite 8 needs it) with npm.
+- About 1 GB of free memory for the backend while the models are loaded.
 
-Run these from the folder that holds this README. Either use the environment file:
+## 1. Set up the Python environment
+
+From the folder that holds this README:
 
 ```bash
 conda env create -f environment.yml
 conda activate ml-env
 ```
 
-Or build the same environment by hand:
+Or by hand:
 
 ```bash
 conda create -n ml-env python=3.11 -y
@@ -41,17 +57,94 @@ conda activate ml-env
 pip install torch==2.14.1 transformers==5.18.0 -r backend/requirements.txt jupyterlab ipykernel
 ```
 
-Check that it works:
-
-```bash
-cd backend
-python -m pytest tests -q
-```
-
 The scikit-learn, joblib, numpy and pandas versions in `backend/requirements.txt` are pinned because the saved
 `.joblib` models are pickles of scikit-learn objects and may not load under other versions.
 
-## 2. Process the data
+## 2. Put the model files in place
+
+The submission zip already contains every model in `backend/models/`. In a fresh clone of the git repository the
+quantized DistilBERT file is missing, because it is 139 MB; download it from the GitHub release:
+
+```bash
+gh release download model-v2 -p "*.pt" -D backend/models
+```
+
+[docs/model-artifacts.md](docs/model-artifacts.md) explains the other ways to get it and how to check its hash. Without
+the file the server still starts and every page except the claim checks works; `/api/predict` then answers 503.
+
+## 3. Run the backend
+
+```bash
+cd backend
+uvicorn app.main:app --port 8000
+```
+
+Wait for `Application startup complete` (the models take a few seconds to load). Check it with
+http://localhost:8000/api/health, and see every endpoint at http://localhost:8000/docs.
+
+## 4. Run the frontend
+
+In a second terminal:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open http://localhost:5173. The dev server forwards every `/api` request to the backend on port 8000. If your backend
+runs elsewhere, start the frontend with `API_PROXY_TARGET=http://127.0.0.1:8010 npm run dev`.
+
+To check a production build: `npm run build`, then `npm run preview` (it serves the built app on port 4173 with the
+same `/api` forwarding).
+
+## 5. Run the tests
+
+```bash
+cd backend
+python -m pytest -q
+```
+
+Tests that need the real DistilBERT file are skipped when it is missing. Frontend changes are checked with
+`npm run build`.
+
+## API
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/api/health` | Server status |
+| POST | `/api/predict` | Classify one claim and estimate its spread |
+| GET | `/api/predict/history` | Recent claim checks, newest first |
+| DELETE | `/api/predict/history` | Delete all recent claim checks |
+| POST | `/api/predict/batch` | Classify up to 100 claims in one request |
+| GET | `/api/metrics` | Test-set scores of DistilBERT and the TF-IDF baseline |
+| GET | `/api/cascades/stats` | Summary of the PHEME reply cascades |
+| GET | `/api/cascades/network` | User interaction graph sample |
+| GET | `/api/cascades/communities` | Communities with the most false-rumour activity |
+| GET | `/api/cascades/communities/summary` | Headline Louvain numbers |
+
+Request and response examples for each one are in [docs/api-reference.md](docs/api-reference.md). A quick test:
+
+```bash
+curl -X POST http://localhost:8000/api/predict -H "Content-Type: application/json" -d '{"text": "Officials confirmed the vote count was changed overnight", "user_followers": 1000, "user_verified": false}'
+```
+
+## Troubleshooting
+
+| Symptom | Cause and fix |
+|---|---|
+| Red "Backend Offline" badge, claim form locked | The backend is not running or still loading. Start it (step 3) and wait a few seconds; the page checks again by itself. |
+| "The model is not ready yet" | `backend/models/distilbert_quantized.pt` is missing. See step 2. |
+| `ModuleNotFoundError` when starting the backend | The `ml-env` environment is not active. Run `conda activate ml-env`. |
+| The backend crashes on start with an OpenMP error | Import `torch` before `sklearn` in any new script; the app already does. |
+| `npm run dev` fails with a Node version error | Install Node.js 20.19 or newer. |
+| Recent checks are gone | The history is kept in the server's memory and empties when the backend restarts. |
+
+# Assignment 2: data and training
+
+The steps below rebuild the data and models from the notebooks. They are not needed to run the app.
+
+## A. Process the data
 
 Open the notebooks in Jupyter with the `ml-env` environment, from inside `backend/notebooks/`:
 
@@ -75,7 +168,7 @@ file goes in `backend/data/pheme_political/pheme_cascades.gpickle`. The PHEME ve
 (https://doi.org/10.6084/m9.figshare.6392078.v1) and is unzipped into `backend/data/pheme_veracity/`. Then
 `python backend/scripts/extract_pheme_interactions.py` rebuilds `pheme_interactions.csv.gz`.
 
-## 3. Train the models
+## B. Train the models
 
 Run each notebook from top to bottom. Each one reads the processed files and writes its model to `backend/models/`
 and its metrics to `backend/reports/`.
@@ -92,25 +185,10 @@ Notebook 05 needs the output of notebook 04. The other notebooks can run in any 
 notebook uses `random_state=42`. In any new script, import `torch` before `sklearn`, because loading scikit-learn's
 OpenMP library first can crash torch on some machines.
 
-## 4. Make predictions
 
-**With the API.** Start the server from `backend/`:
+## C. Use the models from Python
 
-```bash
-cd backend
-uvicorn app.main:app --port 8000
-```
-
-Then send a claim:
-
-```bash
-curl -X POST http://localhost:8000/api/predict -H "Content-Type: application/json" -d '{"text": "Officials confirmed the vote count was changed overnight", "user_followers": 1000, "user_verified": false}'
-```
-
-The reply holds `veracity_label` (`factual` or `misinformation`), `veracity_score`, `spread_risk` (Low, Moderate or
-High), `expected_reach` and the cleaned text. Interactive docs are at http://localhost:8000/docs.
-
-**From Python.** Run this from `backend/`:
+Run this from `backend/`:
 
 ```python
 import torch  # import torch before sklearn
