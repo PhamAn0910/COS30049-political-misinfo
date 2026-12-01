@@ -11,14 +11,14 @@ import { downloadTextFile } from '../../utils/download.js';
 const ROWS_COLLAPSED = 8;
 
 const buttonClass =
-  'inline-flex items-center gap-1.5 rounded-control px-3 py-1.5 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-50';
+  'inline-flex min-h-11 items-center gap-1.5 rounded-control px-3 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-50';
 
 const timeFormat = new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 
 function VerdictPill({ label }) {
   const bad = label === 'misinformation';
   return (
-    <span className={`whitespace-nowrap rounded px-2 py-0.5 text-xs font-semibold ${
+    <span className={`whitespace-nowrap rounded-control px-2 py-0.5 text-xs font-semibold ${
       bad ? 'bg-misinfo-soft text-misinfo-text' : 'bg-factual-soft text-factual-text'
     }`}>
       {bad ? 'Misinformation' : 'Factual'}
@@ -48,7 +48,7 @@ export default function PredictionHistory({ items, total, loading, error, cleari
   return (
     <section
       aria-labelledby="history-title"
-      className="rounded-card border border-line bg-surface p-4 sm:p-6"
+      className="rounded-card bg-surface p-4 sm:p-6"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
@@ -153,7 +153,7 @@ export default function PredictionHistory({ items, total, loading, error, cleari
               type="button"
               onClick={() => setExpanded((v) => !v)}
               aria-expanded={expanded}
-              className="mt-2 text-xs font-semibold text-accent-text hover:underline"
+              className="mt-2 min-h-11 text-xs font-semibold text-accent-text underline-offset-2 hover:underline"
             >
               {expanded ? 'Show fewer' : `Show all ${items.length} checks`}
             </button>

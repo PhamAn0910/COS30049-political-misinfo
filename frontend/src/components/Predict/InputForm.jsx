@@ -78,7 +78,7 @@ export default function InputForm({ onSubmit, loading = false, offline = false }
     <form
       onSubmit={handleSubmit}
       noValidate
-      className="space-y-5 rounded-card border border-line bg-surface p-4 shadow-sm sm:p-6"
+      className="space-y-5 rounded-card bg-surface p-4 sm:p-6"
     >
       <div>
         <label htmlFor="claim-text" className="block text-sm font-semibold text-fg-secondary">

@@ -1,6 +1,6 @@
 // Role/Owner: Member 2 (ML & Data Engineering Lead)
-// Core Responsibility: Eilo's row of big plain figures, summarising the recent checks already loaded on the page
-// Key Interface/Contract: `<EiloStats items total />` from `usePredictionHistory`; renders nothing when there are no checks.
+// Core Responsibility: A row of big plain figures summarising the recent checks already loaded on the claim page
+// Key Interface/Contract: `<HistoryStats items total />` from `usePredictionHistory`; renders nothing when there are no checks.
 //   Every figure is computed from the history the server returned; nothing is estimated or invented.
 
 import React from 'react';
@@ -17,7 +17,7 @@ function Figure({ first, second, value }) {
   );
 }
 
-export default function EiloStats({ items, total, className = '' }) {
+export default function HistoryStats({ items, total, className = '' }) {
   if (!items?.length) return null;
   const flagged = items.filter((e) => e.veracity_label === 'misinformation').length;
   const avg = items.reduce((sum, e) => sum + e.veracity_score, 0) / items.length;

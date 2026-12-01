@@ -1,9 +1,9 @@
 // Role/Owner: Member 2 (ML & Data Engineering Lead)
 // Core Responsibility: Plain-language explanation of a prediction: label, confidence band and spread estimate
-// Key Interface/Contract: Accepts `{ result }` matching `PredictResponse`; rendered inside ResultCard
+// Key Interface/Contract: Accepts `{ result }` matching `PredictResponse`; a full-width white tile below the verdict card
 
 import React from 'react';
-import { confidenceBand } from './ConfidenceGauge.jsx';
+import { confidenceBand } from './confidence.js';
 
 const SPREAD_MEANING = {
   low: 'smaller than most real threads in our data',
@@ -59,8 +59,10 @@ export default function ResultExplanation({ result }) {
   }[band.tone];
 
   return (
-    <div className="space-y-4 rounded-control border border-line bg-surface-veil p-4 text-sm text-fg-secondary">
-      <h4 className="font-semibold text-fg">What this result means</h4>
+    <div className="rounded-card bg-surface p-5 text-sm text-fg-secondary sm:p-6">
+      {/* The tile spans the page; the text keeps a readable line length inside it. */}
+      <div className="max-w-3xl space-y-4">
+      <h2 className="text-lg font-semibold leading-tight text-fg">What this result means</h2>
 
       <section className="space-y-1">
         <h5 className="text-xs font-semibold uppercase tracking-wide text-fg-faint">The label</h5>
@@ -90,6 +92,7 @@ export default function ResultExplanation({ result }) {
         This is a machine-learning estimate based on how the text is written, not a fact-check. Check trusted
         sources before sharing.
       </p>
+      </div>
     </div>
   );
 }

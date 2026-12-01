@@ -18,7 +18,7 @@ export default function SpreadRiskBadge({ riskLevel = 'Low' }) {
   };
 
   return (
-    <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${getBadgeStyle()}`}>
+    <span className={`inline-flex items-center rounded-control border px-2 py-0.5 text-xs font-semibold ${getBadgeStyle()}`}>
       Spread Risk: {riskLevel}
     </span>
   );

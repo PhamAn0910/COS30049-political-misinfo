@@ -1,5 +1,6 @@
-// Role/Owner: Member 1 (Full-Stack & Integration Lead); routed navigation, mobile menu and theme toggle by Member 2
-// Core Responsibility: Top bar with branding, page navigation (inline from 768 px, a menu button below), live status badge and theme toggle
+// Role/Owner: Member 1 (Full-Stack & Integration Lead); routed navigation, mobile menu, theme toggle and design-system styling by Member 2
+// Core Responsibility: Top bar with branding, page navigation as segmented tabs (inline from 768 px, a menu button below),
+//   live status badge and theme toggle
 // Key Interface/Contract: No props; reads NAV_ITEMS, the current URL (react-router), `useHealthStatus` and `useTheme`
 
 import React, { useEffect, useState } from 'react';
@@ -10,23 +11,23 @@ import { useHealthStatus } from '../../hooks/useHealthStatus.js';
 import { useTheme } from '../../hooks/useTheme.js';
 import { NAV_ITEMS } from './navItems.js';
 
-const linkClass = ({ isActive }) =>
-  `inline-flex items-center gap-2 rounded-control px-3 py-2 text-sm font-medium transition-colors ${
+const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ring';
+
+// The current page is a white tab on the grey tab strip; in the vertical menu (already on white) it gets a grey tile.
+const tabClass = (vertical) => ({ isActive }) =>
+  `inline-flex min-h-11 items-center gap-2 rounded-control px-3 text-sm transition-colors ${focusRing} ${vertical ? 'w-full' : ''} ${
     isActive
-      ? 'bg-accent-soft text-accent-text'
-      : 'text-fg-muted hover:bg-hover hover:text-fg'
+      ? `${vertical ? 'bg-surface-subtle' : 'bg-surface'} font-semibold text-fg`
+      : 'text-fg-muted hover:bg-surface/60 hover:text-fg'
   }`;
 
-const iconButtonClass =
-  'inline-flex h-9 w-9 items-center justify-center rounded-control border border-line text-fg-control hover:bg-hover';
-
-function NavLinks({ vertical = false }) {
+function NavTabs({ vertical = false }) {
   return (
-    <ul className={vertical ? 'flex flex-col gap-1' : 'flex flex-wrap items-center gap-1'}>
+    <ul className={vertical ? 'grid gap-1' : 'inline-flex flex-wrap items-center gap-1 rounded-control bg-surface-subtle/80 p-1'}>
       {NAV_ITEMS.map(({ path, label, icon: Icon }) => (
         <li key={path}>
           {/* `end` stops "/" from also matching every other page. NavLink sets aria-current="page" on the active link. */}
-          <NavLink to={path} end={path === '/'} className={(state) => `${linkClass(state)} ${vertical ? 'w-full' : ''}`}>
+          <NavLink to={path} end={path === '/'} className={tabClass(vertical)}>
             <Icon size={16} aria-hidden="true" />
             {label}
           </NavLink>
@@ -54,18 +55,20 @@ export default function Header() {
   const nextTheme = theme === 'dark' ? 'light' : 'dark';
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-surface/95 backdrop-blur">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 md:px-6">
-        <Link to="/" className="flex items-center gap-2 rounded-control text-lg font-bold tracking-tight" aria-label="MisinfoDetector, go to Check a claim">
-          <span><span className="text-misinfo">Misinfo</span><span className="text-accent-text">Detector</span></span>
-          <span className="hidden rounded bg-muted px-2 py-0.5 text-xs font-normal text-fg-muted xl:inline">
-            PolitiFact + PHEME
-          </span>
+    <header className="sticky top-0 z-40 bg-canvas/80 backdrop-blur">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3 md:px-6">
+        <Link
+          to="/"
+          className={`inline-flex min-h-11 items-center rounded-control text-lg font-semibold leading-none tracking-tight ${focusRing}`}
+          aria-label="MisinfoDetector, go to Check a claim"
+        >
+          <span className="text-fg">Misinfo</span>
+          <span className="text-fg-subtle">Detector</span>
         </Link>
 
-        {/* From 768 px the links show inline; between 768 and 1024 px they sit on their own row under the brand. */}
-        <nav aria-label="Main" className="order-last hidden w-full md:block lg:order-none lg:w-auto">
-          <NavLinks />
+        {/* From 768 px the tabs show inline; between 768 and 1024 px they sit on their own row under the brand. */}
+        <nav aria-label="Main" className="order-last hidden w-full md:block lg:order-none lg:ml-6 lg:w-auto">
+          <NavTabs />
         </nav>
 
         <div className="ml-auto flex items-center gap-2">
@@ -73,7 +76,7 @@ export default function Header() {
           <button
             type="button"
             onClick={toggle}
-            className={iconButtonClass}
+            className={`inline-flex h-11 w-11 items-center justify-center rounded-control bg-surface text-fg-control transition-colors hover:bg-hover ${focusRing}`}
             aria-label={`Switch to ${nextTheme} mode`}
             title={`Switch to ${nextTheme} mode`}
           >
@@ -82,7 +85,7 @@ export default function Header() {
           <button
             type="button"
             onClick={() => setMenuOpen((open) => !open)}
-            className={`${iconButtonClass} md:hidden`}
+            className={`inline-flex h-11 w-11 items-center justify-center rounded-control bg-accent text-on-accent transition-colors hover:bg-accent-hover md:hidden ${focusRing}`}
             aria-expanded={menuOpen}
             aria-controls="mobile-nav"
             aria-label={menuOpen ? 'Close menu' : 'Open menu'}
@@ -93,8 +96,8 @@ export default function Header() {
       </div>
 
       {menuOpen && (
-        <nav id="mobile-nav" aria-label="Main" className="border-t border-line px-4 py-3 md:hidden">
-          <NavLinks vertical />
+        <nav id="mobile-nav" aria-label="Main" className="mx-4 mb-3 rounded-card bg-surface p-2 md:hidden">
+          <NavTabs vertical />
         </nav>
       )}
     </header>

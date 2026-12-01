@@ -1,6 +1,7 @@
 // Role/Owner: Member 2 (ML & Data Engineering Lead)
 // Core Responsibility: Side-by-side verdicts of DistilBERT and the TF-IDF + Logistic Regression baseline for one claim
-// Key Interface/Contract: Accepts `{ result }` matching `PredictResponse`; reads `veracity_*` and `baseline_prediction`
+// Key Interface/Contract: Accepts `{ result }` matching `PredictResponse`; reads `veracity_*` and `baseline_prediction`.
+//   Renders as the pink highlight panel with a white tile per model.
 
 import React from 'react';
 
@@ -11,11 +12,11 @@ function ModelVerdict({ name, method, label, confidence }) {
   const percent = confidence * 100;
 
   return (
-    <div className="rounded-control border border-line bg-surface-raised p-4">
+    <div className="rounded-control bg-surface p-4">
       <p className="text-sm font-semibold text-fg">{name}</p>
       <p className="text-xs text-fg-subtle">{method}</p>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
-        <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+        <span className={`inline-flex items-center rounded-control px-2 py-0.5 text-xs font-semibold ${
           isMisinfo
             ? 'bg-misinfo-soft text-misinfo-text'
             : 'bg-factual-soft text-factual-text'
@@ -42,7 +43,7 @@ export default function ModelComparison({ result }) {
 
   if (!baseline) {
     return (
-      <p className="mt-6 text-xs text-fg-subtle">
+      <p className="rounded-card bg-surface p-5 text-xs text-fg-subtle">
         Model comparison is not available: the TF-IDF baseline is not loaded on the server.
       </p>
     );
@@ -51,10 +52,10 @@ export default function ModelComparison({ result }) {
   const disagree = baseline.label !== result.veracity_label;
 
   return (
-    <section className="mt-6 border-t border-line pt-5" aria-labelledby="model-comparison-title">
-      <h4 id="model-comparison-title" className="text-sm font-semibold text-fg">
+    <section className="rounded-card bg-highlight-pink p-5 sm:p-6" aria-labelledby="model-comparison-title">
+      <h2 id="model-comparison-title" className="text-lg font-semibold leading-tight text-fg">
         How the two models judged this claim
-      </h4>
+      </h2>
       <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
         <ModelVerdict
           name="DistilBERT (main model)"

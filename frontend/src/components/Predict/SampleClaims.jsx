@@ -22,10 +22,10 @@ export default function SampleClaims({ onPick, disabled = false }) {
                 disabled={disabled}
                 onClick={() => onPick(claim.text)}
                 title={claim.text}
-                className="flex max-w-full items-center gap-2 rounded-full border border-line-strong bg-surface-subtle px-3 py-1.5 text-left text-xs text-fg-secondary transition hover:border-accent-ring hover:bg-accent-soft disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex min-h-11 max-w-full items-center gap-2 rounded-control border border-line-strong bg-surface-subtle px-3 py-1.5 text-left text-xs text-fg-secondary transition hover:border-accent-ring hover:bg-accent-soft disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <span
-                  className={`shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-semibold uppercase ${
+                  className={`shrink-0 rounded-[4px] px-1.5 py-0.5 text-[10px] font-semibold uppercase ${
                     isMisinfo
                       ? 'bg-misinfo-soft text-misinfo-text'
                       : 'bg-factual-soft text-factual-text'

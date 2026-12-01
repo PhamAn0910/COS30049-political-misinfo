@@ -1,16 +1,22 @@
 // Role/Owner: Member 1 (Full-Stack & Integration Lead); offline and error states and recent checks by Member 2
-// Core Responsibility: Main claim verification view integrating InputForm, ResultCard, the recent-checks panel and live prediction hooks
+// Core Responsibility: Main claim verification view: two-tone title with recent-check figures, the form beside the verdict
+//   column (verdict card, model comparison), the explanation, and the recent-checks panel
 // Key Interface/Contract: Integrates `useCheckClaim` (prediction, server status, history) with `InputForm.jsx`, `ResultCard.jsx`
 //   and `PredictionHistory.jsx`; the history reloads after every successful check
 
 import React from 'react';
 import InputForm from '../components/Predict/InputForm.jsx';
 import ResultCard from '../components/Predict/ResultCard.jsx';
+import ModelComparison from '../components/Predict/ModelComparison.jsx';
+import ResultExplanation from '../components/Predict/ResultExplanation.jsx';
+import ResultPlaceholder from '../components/Predict/ResultPlaceholder.jsx';
+import HistoryStats from '../components/Predict/HistoryStats.jsx';
+import TwoToneTitle from '../components/common/TwoToneTitle.jsx';
 import PredictionHistory from '../components/Predict/PredictionHistory.jsx';
 import LoadingSpinner from '../components/common/LoadingSpinner.jsx';
 import { useCheckClaim } from '../hooks/useCheckClaim.js';
 
-export function ServerStatusBanner({ isChecking, onRetry }) {
+function ServerStatusBanner({ isChecking, onRetry }) {
   if (isChecking) {
     return (
       <div
@@ -46,35 +52,46 @@ export function ServerStatusBanner({ isChecking, onRetry }) {
 
 export default function Dashboard() {
   const { check, result, loading, error, isOnline, isChecking, retryHealth, history } = useCheckClaim();
+  const showResult = result && !loading;
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-fg">
-          Political & Breaking News Veracity Detector
-        </h1>
-        <p className="mt-1 text-sm text-fg-subtle">
-          Paste a political claim or a breaking-news tweet. A fine-tuned DistilBERT model says whether it reads like
-          misinformation, and a spread model estimates how many people might join the conversation.
-        </p>
-      </div>
+    <div className="space-y-3">
+      <header className="grid gap-8 pb-5 lg:grid-cols-12 lg:items-end">
+        <div className="lg:col-span-7">
+          <TwoToneTitle as="h1" size="display" first="Check a claim" second="before you share it" />
+          <p className="mt-4 max-w-[60ch] text-sm text-fg-subtle">
+            Paste a political claim or a breaking-news tweet. A fine-tuned DistilBERT model says whether it reads like
+            misinformation, and a spread model estimates how many people might join the conversation.
+          </p>
+        </div>
+        {isOnline && <HistoryStats items={history.items} total={history.total} className="lg:col-span-5" />}
+      </header>
 
       {!isOnline && <ServerStatusBanner isChecking={isChecking} onRetry={retryHealth} />}
 
-      <InputForm onSubmit={check} loading={loading} offline={!isOnline} />
-
-      {loading && <LoadingSpinner label="Analysing the claim and estimating its spread..." />}
-
-      {error && !loading && (
-        <div
-          role="alert"
-          className="rounded-control border border-misinfo-line bg-misinfo-wash p-4 text-sm text-misinfo-text"
-        >
-          {error}
+      <div className="grid gap-3 lg:grid-cols-12 lg:items-start">
+        <div className="lg:col-span-7">
+          <InputForm onSubmit={check} loading={loading} offline={!isOnline} />
         </div>
-      )}
 
-      {result && !loading && <ResultCard result={result} />}
+        <div className="space-y-3 lg:col-span-5" aria-live="polite">
+          {loading && (
+            <div className="on-highlight rounded-card bg-highlight-yellow p-6">
+              <LoadingSpinner label="Analysing the claim and estimating its spread..." />
+            </div>
+          )}
+          {error && !loading && (
+            <div role="alert" className="rounded-card border border-misinfo-line bg-misinfo-wash p-4 text-sm text-misinfo-text">
+              {error}
+            </div>
+          )}
+          {showResult && <ResultCard result={result} />}
+          {showResult && <ModelComparison result={result} />}
+          {!result && !loading && !error && <ResultPlaceholder />}
+        </div>
+      </div>
+
+      {showResult && <ResultExplanation result={result} />}
 
       {isOnline && (
         <PredictionHistory

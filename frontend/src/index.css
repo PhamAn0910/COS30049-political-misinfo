@@ -1,6 +1,6 @@
 /*
  * Role/Owner: Member 1 (Full-Stack & Integration Lead); semantic token layer by Member 2
- * Core Responsibility: Tailwind CSS import, design tokens (brand colours and semantic roles) and global styling
+ * Core Responsibility: Tailwind CSS import, the design system's tokens (semantic roles, Eilo-style highlights) and global styling
  * Key Interface/Contract: Imported by `src/main.jsx` for global application-wide presentation. Components colour
  *   themselves with the semantic utilities below (bg-surface, text-fg-muted, border-line, bg-misinfo-soft...),
  *   whose values switch with the `dark` class, so they need no `dark:` variant of their own.
@@ -93,126 +93,197 @@
   --color-caution-wash: var(--ds-caution-wash);
   --color-caution-line: var(--ds-caution-line);
 
+  /*
+   * Highlight fills: whole cards in one soft colour, at most one or two per page (the "Eilo" look the team chose,
+   * docs/design-refs/eilo-dashboard/). Put content on them inside `.on-highlight`, which keeps dark ink in both themes.
+   */
+  --color-highlight-yellow: var(--ds-highlight-yellow);
+  --color-highlight-pink: var(--ds-highlight-pink);
+  --color-highlight-lavender: var(--ds-highlight-lavender);
+  --color-title-grey: var(--ds-title-grey); /* grey half of a large two-tone title */
+
   /* Shape, type and motion */
-  --radius-control: var(--ds-radius-control); /* buttons, fields, small panels */
+  --radius-control: var(--ds-radius-control); /* buttons, fields, chips, badges */
   --radius-card: var(--ds-radius-card); /* cards and sections */
   --font-sans: var(--ds-font-sans);
   --ease-standard: var(--ds-ease-standard);
 }
 
 /*
- * Today's values. A design trial overrides the same variables on its own wrapper, for example
- * [data-ds="eilo"] { ... } and .dark [data-ds="eilo"] { ... }. A wrapper that changes --ds-font-sans must also set
- * `font-family: var(--ds-font-sans)` itself, because <html> has already resolved the inherited font.
+ * Light theme. Greys are darkened from the reference until they pass WCAG AA (4.5:1 for body text).
+ * A wrapper that changes --ds-font-sans must also set `font-family: var(--ds-font-sans)` itself, because <html> has
+ * already resolved the inherited font.
  */
 :root {
-  --ds-canvas: --theme(--color-slate-50);
-  --ds-surface: --theme(--color-white);
-  --ds-surface-raised: --theme(--color-white);
-  --ds-surface-subtle: --theme(--color-slate-50);
-  --ds-surface-veil: color-mix(in oklab, --theme(--color-white) 70%, transparent);
-  --ds-muted: --theme(--color-slate-100);
-  --ds-track: --theme(--color-slate-200);
-  --ds-hover: --theme(--color-slate-100);
-  --ds-disabled: --theme(--color-slate-300);
+  --ds-canvas: #e9e8ed;
+  /* The pastel wash behind every page (light only), applied by the bg-canvas-wash utility below. */
+  --ds-canvas-wash:
+    radial-gradient(55% 45% at 0% 0%, rgb(253 243 119 / 0.32), transparent 70%),
+    radial-gradient(45% 50% at 100% 25%, rgb(247 209 224 / 0.55), transparent 70%),
+    radial-gradient(60% 55% at 55% 100%, rgb(220 217 236 / 0.75), transparent 70%);
+  --ds-surface: #ffffff;
+  --ds-surface-raised: #f4f3f6;
+  --ds-surface-subtle: #f1f0f4;
+  --ds-surface-veil: rgb(255 255 255 / 0.72);
+  --ds-muted: #e6e5ea;
+  --ds-track: #dcdbe1;
+  --ds-hover: #e6e5ea;
+  --ds-disabled: #d6d5db;
 
-  --ds-line: --theme(--color-slate-200);
-  --ds-line-soft: --theme(--color-slate-100);
-  --ds-line-strong: --theme(--color-slate-300);
+  --ds-line: #e1e0e6;
+  --ds-line-soft: #ecebf0;
+  --ds-line-strong: #cfced5;
 
-  --ds-fg: --theme(--color-slate-900);
-  --ds-fg-secondary: --theme(--color-slate-700);
-  --ds-fg-control: --theme(--color-slate-600);
-  --ds-fg-muted: --theme(--color-slate-600);
-  --ds-fg-subtle: --theme(--color-slate-500);
-  --ds-fg-faint: --theme(--color-slate-500);
-  --ds-fg-hint: --theme(--color-slate-400);
+  --ds-fg: #1c1c1e;
+  --ds-fg-secondary: #2c2c30;
+  --ds-fg-control: #3a393f;
+  --ds-fg-muted: #56555b;
+  --ds-fg-subtle: #5f5e64;
+  --ds-fg-faint: #5f5e64;
+  --ds-fg-hint: #66656b;
 
-  --ds-accent: --theme(--color-brand-600);
-  --ds-accent-hover: --theme(--color-brand-700);
-  --ds-accent-ring: --theme(--color-brand-500);
-  --ds-accent-text: --theme(--color-brand-700);
-  --ds-accent-soft: --theme(--color-brand-50);
-  --ds-on-accent: --theme(--color-white);
+  /* The primary action is near-black in light mode. */
+  --ds-accent: #1c1c1e;
+  --ds-accent-hover: #3a393f;
+  --ds-accent-ring: #1c1c1e;
+  --ds-accent-text: #1c1c1e;
+  --ds-accent-soft: #f7d1e0;
+  --ds-on-accent: #ffffff;
 
-  --ds-misinfo: --theme(--color-red-500);
-  --ds-misinfo-strong: --theme(--color-red-600);
-  --ds-misinfo-title: --theme(--color-red-700);
-  --ds-misinfo-text: --theme(--color-red-800);
-  --ds-misinfo-soft: --theme(--color-red-100);
-  --ds-misinfo-wash: --theme(--color-red-50);
-  --ds-misinfo-tint: color-mix(in oklab, --theme(--color-red-50) 50%, transparent);
-  --ds-misinfo-line: --theme(--color-red-200);
-  --ds-misinfo-edge: --theme(--color-red-400);
-  --ds-factual: --theme(--color-emerald-500);
-  --ds-factual-title: --theme(--color-emerald-700);
-  --ds-factual-text: --theme(--color-emerald-800);
-  --ds-factual-soft: --theme(--color-emerald-100);
-  --ds-factual-tint: color-mix(in oklab, --theme(--color-emerald-50) 50%, transparent);
-  --ds-factual-line: --theme(--color-emerald-200);
-  --ds-caution: --theme(--color-amber-400);
-  --ds-caution-text: --theme(--color-amber-800);
-  --ds-caution-soft: --theme(--color-amber-100);
-  --ds-caution-wash: --theme(--color-amber-50);
-  --ds-caution-line: --theme(--color-amber-200);
+  --ds-highlight-yellow: #fdf377;
+  --ds-highlight-pink: #f7d1e0;
+  --ds-highlight-lavender: #dcd9ec;
+  --ds-title-grey: #7a7880; /* large text only (3:1) */
 
-  /* Chart colours stay hex, as in components/Charts/chartTheme.js, so SVG charts match the other pages. */
-  --ds-chart-misinfo: #ef4444;
-  --ds-chart-factual: #10b981;
-  --ds-chart-guide: #94a3b8;
+  --ds-misinfo: #e5484d;
+  --ds-misinfo-strong: #c9302c;
+  --ds-misinfo-title: #a61b1b;
+  --ds-misinfo-text: #9f1d22;
+  --ds-misinfo-soft: #fbe1e2;
+  --ds-misinfo-wash: #fdf0f0;
+  --ds-misinfo-tint: #fff7f7;
+  --ds-misinfo-line: #f3c3c5;
+  --ds-misinfo-edge: #e98a8d;
+  --ds-factual: #2fa36b;
+  --ds-factual-title: #0d6b3c;
+  --ds-factual-text: #0d6b3c;
+  --ds-factual-soft: #ddf3e6;
+  --ds-factual-tint: #f5fbf7;
+  --ds-factual-line: #b9e2c9;
+  --ds-caution: #f0b429;
+  --ds-caution-text: #7a4300;
+  --ds-caution-soft: #fdf0cc;
+  --ds-caution-wash: #fff8e1;
+  --ds-caution-line: #f3dc9a;
 
-  --ds-radius-control: --theme(--radius-lg);
-  --ds-radius-card: --theme(--radius-xl);
-  --ds-font-sans: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
-  --ds-ease-standard: --theme(--ease-in-out);
+  /* SVG charts read these through var(); D3 and exported images use the fixed colours in Charts/chartTheme.js. */
+  --ds-chart-misinfo: #e5484d;
+  --ds-chart-factual: #2fa36b;
+  --ds-chart-guide: #a4a2a5;
+
+  --ds-radius-control: 6px;
+  --ds-radius-card: 8px;
+  --ds-font-sans: "Plus Jakarta Sans Variable", system-ui, sans-serif;
+  --ds-ease-standard: cubic-bezier(0.25, 0.46, 0.45, 0.94);
 
   font-family: var(--ds-font-sans);
   line-height: 1.5;
   font-weight: 400;
 }
 
+/* Dark theme: flat surfaces (the wash looks muddy on black); the yellow highlight keeps its colour with dark ink. */
 .dark {
-  --ds-canvas: --theme(--color-slate-900);
-  --ds-surface: --theme(--color-slate-950);
-  --ds-surface-raised: --theme(--color-slate-900);
-  --ds-surface-subtle: --theme(--color-slate-900);
-  --ds-surface-veil: color-mix(in oklab, --theme(--color-slate-950) 50%, transparent);
-  --ds-muted: --theme(--color-slate-800);
-  --ds-track: --theme(--color-slate-800);
-  --ds-hover: --theme(--color-slate-900);
-  --ds-disabled: --theme(--color-slate-800);
+  --ds-canvas: #141416;
+  --ds-canvas-wash: none;
+  --ds-surface: #1c1c1f;
+  --ds-surface-raised: #242428;
+  --ds-surface-subtle: #222226;
+  --ds-surface-veil: rgb(255 255 255 / 0.03);
+  --ds-muted: #2a2a2f;
+  --ds-track: #2f2f35;
+  --ds-hover: #27272c;
+  --ds-disabled: #2f2f35;
 
-  --ds-line: --theme(--color-slate-800);
-  --ds-line-soft: --theme(--color-slate-800);
-  --ds-line-strong: --theme(--color-slate-700);
+  --ds-line: #2c2c31;
+  --ds-line-soft: #242428;
+  --ds-line-strong: #3a3a40;
 
-  --ds-fg: --theme(--color-slate-100);
-  --ds-fg-secondary: --theme(--color-slate-300);
-  --ds-fg-control: --theme(--color-slate-300);
-  --ds-fg-muted: --theme(--color-slate-400);
-  --ds-fg-subtle: --theme(--color-slate-400);
-  --ds-fg-faint: --theme(--color-slate-500);
-  --ds-fg-hint: --theme(--color-slate-400);
+  --ds-fg: #f2f1f4;
+  --ds-fg-secondary: #dcdbe0;
+  --ds-fg-control: #c9c8ce;
+  --ds-fg-muted: #a3a2a8;
+  --ds-fg-subtle: #98979d;
+  --ds-fg-faint: #8e8d93;
+  --ds-fg-hint: #8e8d93;
 
-  --ds-accent-text: --theme(--color-brand-400);
-  --ds-accent-soft: --theme(--color-brand-950);
+  /* In dark mode the primary action turns yellow with dark ink. */
+  --ds-accent: #fdf377;
+  --ds-accent-hover: #fff7a8;
+  --ds-accent-ring: #fdf377;
+  --ds-accent-text: #fdf377;
+  --ds-accent-soft: #3b2a33;
+  --ds-on-accent: #1c1c1e;
 
-  --ds-misinfo-title: --theme(--color-red-400);
-  --ds-misinfo-text: --theme(--color-red-300);
-  --ds-misinfo-soft: --theme(--color-red-950);
-  --ds-misinfo-wash: color-mix(in oklab, --theme(--color-red-950) 40%, transparent);
-  --ds-misinfo-tint: color-mix(in oklab, --theme(--color-red-950) 20%, transparent);
-  --ds-misinfo-line: --theme(--color-red-900);
-  --ds-misinfo-edge: --theme(--color-red-700);
-  --ds-factual-title: --theme(--color-emerald-400);
-  --ds-factual-text: --theme(--color-emerald-300);
-  --ds-factual-soft: --theme(--color-emerald-950);
-  --ds-factual-tint: color-mix(in oklab, --theme(--color-emerald-950) 20%, transparent);
-  --ds-factual-line: --theme(--color-emerald-900);
-  --ds-caution-text: --theme(--color-amber-300);
-  --ds-caution-soft: --theme(--color-amber-950);
-  --ds-caution-wash: color-mix(in oklab, --theme(--color-amber-950) 40%, transparent);
-  --ds-caution-line: --theme(--color-amber-900);
+  --ds-highlight-pink: #3b2a33;
+  --ds-highlight-lavender: #26243a;
+  --ds-title-grey: #8f8d95;
+
+  --ds-misinfo: #f0555a;
+  --ds-misinfo-strong: #f26b70;
+  --ds-misinfo-title: #ff8a8f;
+  --ds-misinfo-text: #ffb3b6;
+  --ds-misinfo-soft: #3d1d20;
+  --ds-misinfo-wash: rgb(229 72 77 / 0.12);
+  --ds-misinfo-tint: rgb(229 72 77 / 0.06);
+  --ds-misinfo-line: #5c2a2d;
+  --ds-misinfo-edge: #a8474b;
+  --ds-factual: #3fbf7f;
+  --ds-factual-title: #4fd18b;
+  --ds-factual-text: #8fe3b5;
+  --ds-factual-soft: #173826;
+  --ds-factual-tint: rgb(63 191 127 / 0.06);
+  --ds-factual-line: #1f4a33;
+  --ds-caution: #f5b94a;
+  --ds-caution-text: #f5d08a;
+  --ds-caution-soft: #3a2c10;
+  --ds-caution-wash: rgb(245 185 74 / 0.12);
+  --ds-caution-line: #5a4416;
+
+  --ds-chart-misinfo: #f0555a;
+  --ds-chart-factual: #3fbf7f;
+  --ds-chart-guide: #5f5e64;
+}
+
+/*
+ * Content on the yellow highlight (it stays yellow in dark mode) keeps dark ink in both themes. Pink and lavender
+ * panels turn dark in dark mode, so they use the normal text tokens. Custom properties set on the element itself win over the inherited theme values.
+ */
+.on-highlight {
+  --ds-fg: #1c1c1e;
+  --ds-fg-secondary: #2c2c30;
+  --ds-fg-muted: #46454b;
+  --ds-fg-subtle: #4f4e54;
+  --ds-fg-faint: #4f4e54;
+  --ds-track: rgb(28 28 30 / 0.18);
+  --ds-accent-ring: #1c1c1e;
+  --ds-misinfo-title: #a61b1b;
+  --ds-misinfo-text: #9f1d22;
+  --ds-misinfo-soft: #fbe1e2;
+  --ds-misinfo-line: #f3c3c5;
+  --ds-factual-title: #0d6b3c;
+  --ds-factual-text: #0d6b3c;
+  --ds-factual-soft: #ddf3e6;
+  --ds-factual-line: #b9e2c9;
+  --ds-caution-text: #7a4300;
+  --ds-caution-soft: #fdf0cc;
+  --ds-caution-line: #f3dc9a;
+  color: var(--ds-fg);
+}
+
+/* The pastel wash, fixed so it does not stretch with long pages. */
+@utility bg-canvas-wash {
+  background-image: var(--ds-canvas-wash);
+  background-attachment: fixed;
 }
 
 body {
