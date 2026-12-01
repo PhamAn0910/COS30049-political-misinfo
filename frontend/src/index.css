@@ -7,9 +7,15 @@
 @import "tailwindcss";
 
 /*
+ * `dark:` classes follow a `dark` class on <html> instead of only the OS setting, so the header toggle can switch
+ * themes. hooks/useTheme.js sets the class; index.html sets it before first paint.
+ */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
  * Design tokens. Tailwind v4 reads them from here, not from a tailwind.config.js file.
  * Each --color-brand-N variable creates the bg-brand-N, text-brand-N, border-brand-N... classes.
- * The brand palette is Tailwind's sky scale. Dark mode still follows the operating system setting.
+ * The brand palette is Tailwind's sky scale.
  */
 @theme {
   --color-brand-50: #f0f9ff;

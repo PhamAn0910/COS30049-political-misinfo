@@ -44,7 +44,8 @@ function buildRow(record, index, keys) {
   else if (!followers.ok) error = 'Followers must be a whole number, 0 or more.';
   else if (!verified.ok) error = 'Verified must be true or false.';
 
-  return { row: index + 1, text, followers: followers.value, verified: verified.value, error };
+  // `row` is the spreadsheet row number: row 1 is the header, so the first claim is row 2, as Excel shows it.
+  return { row: index + 2, text, followers: followers.value, verified: verified.value, error };
 }
 
 // Reads the file and never rejects: any problem comes back as `error` text for the user.
@@ -80,7 +81,7 @@ export function parseBatchCsv(file) {
 
 // A spreadsheet runs a cell as a formula when it starts with = + - @, so those cells are prefixed with an apostrophe.
 // Without this, a claim like "=HYPERLINK(...)" in the exported file could execute when someone opens it in Excel.
-function safeCell(value) {
+export function safeCell(value) {
   if (typeof value === 'string' && /^[=+\-@\t\r]/.test(value)) return `'${value}`;
   return value;
 }

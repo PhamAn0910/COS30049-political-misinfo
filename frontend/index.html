@@ -9,7 +9,19 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Automated Political Misinformation Detection Dashboard</title>
+    <title>MisinfoDetector</title>
+    <meta name="description" content="Check whether a political claim or breaking-news tweet reads like misinformation, and how far it may spread." />
+    <!-- Apply the saved or OS theme before the first paint, so a dark-mode user never sees a white flash. Same key as src/hooks/useTheme.js. -->
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('theme');
+          var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+          document.documentElement.classList.toggle('dark', dark);
+          document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body class="bg-slate-50 text-slate-900 antialiased dark:bg-slate-900 dark:text-slate-100">
     <div id="root"></div>

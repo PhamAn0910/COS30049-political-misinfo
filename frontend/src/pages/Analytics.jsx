@@ -23,9 +23,12 @@ function Kpi({ label, value, hint }) {
   );
 }
 
+// Everything this page draws; the large network graph is left to the Echo chambers page.
+const ANALYTICS_PARTS = ['stats', 'communities', 'summary'];
+
 export default function Analytics() {
   const { metrics, loading: metricsLoading, error: metricsError, refetch: refetchMetrics } = useMetrics();
-  const { stats, communities, communitySummary, loading: cascadesLoading, error: cascadesError, refetch: refetchCascades } = useCascades();
+  const { stats, communities, communitySummary, loading: cascadesLoading, error: cascadesError, refetch: refetchCascades } = useCascades(ANALYTICS_PARTS);
 
   if (metricsLoading || cascadesLoading) {
     return <LoadingSpinner label="Loading model evaluation metrics and charts..." />;

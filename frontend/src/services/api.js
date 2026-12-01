@@ -1,6 +1,6 @@
 // Role/Owner: Member 1 (Full-Stack & Integration Lead)
 // Core Responsibility: Central Axios API client with timeout handling, base URL resolution, and error interceptors
-// Key Interface/Contract: Consumed by React custom hooks (`usePredict`, `useMetrics`, `useCascades`)
+// Key Interface/Contract: Consumed by React custom hooks (`usePredict`, `usePredictionHistory`, `useMetrics`, `useCascades`, `useBatchPredict`)
 
 import axios from "axios";
 
@@ -31,6 +31,8 @@ apiClient.interceptors.response.use(
 );
 export const getHealthApi = () => apiClient.get("/health", { timeout: 4000 });
 export const predictClaimApi = (payload) => apiClient.post("/predict", payload);
+export const getPredictionHistoryApi = (limit = 50) =>
+  apiClient.get("/predict/history", { params: { limit } });
 export const clearPredictionHistoryApi = () =>
   apiClient.delete("/predict/history");
 export const getMetricsApi = () => apiClient.get("/metrics");
