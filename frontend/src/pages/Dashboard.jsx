@@ -1,12 +1,15 @@
-// Role/Owner: Member 1 (Full-Stack & Integration Lead); offline and error states by Member 2
-// Core Responsibility: Main claim verification view integrating InputForm, ResultCard, and live prediction hooks
-// Key Interface/Contract: Integrates `usePredict` and `useHealthStatus` hooks with `InputForm.jsx` and `ResultCard.jsx`
+// Role/Owner: Member 1 (Full-Stack & Integration Lead); offline and error states and recent checks by Member 2
+// Core Responsibility: Main claim verification view integrating InputForm, ResultCard, the recent-checks panel and live prediction hooks
+// Key Interface/Contract: Integrates `usePredict`, `usePredictionHistory` and `useHealthStatus` with `InputForm.jsx`, `ResultCard.jsx`
+//   and `PredictionHistory.jsx`; the history reloads after every successful check
 
 import React from 'react';
 import InputForm from '../components/Predict/InputForm.jsx';
 import ResultCard from '../components/Predict/ResultCard.jsx';
+import PredictionHistory from '../components/Predict/PredictionHistory.jsx';
 import LoadingSpinner from '../components/common/LoadingSpinner.jsx';
 import { usePredict } from '../hooks/usePredict.js';
+import { usePredictionHistory } from '../hooks/usePredictionHistory.js';
 import { useHealthStatus } from '../hooks/useHealthStatus.js';
 
 function ServerStatusBanner({ isChecking, onRetry }) {
@@ -46,6 +49,14 @@ function ServerStatusBanner({ isChecking, onRetry }) {
 export default function Dashboard() {
   const { predict, result, loading, error } = usePredict();
   const { isOnline, isChecking, refetch } = useHealthStatus();
+  const history = usePredictionHistory({ enabled: isOnline });
+
+  // The new check is stored by the server, so reloading the history adds its row and bar straight away.
+  const handleSubmit = async (payload) => {
+    const data = await predict(payload);
+    history.refresh();
+    return data;
+  };
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
@@ -61,7 +72,7 @@ export default function Dashboard() {
 
       {!isOnline && <ServerStatusBanner isChecking={isChecking} onRetry={refetch} />}
 
-      <InputForm onSubmit={predict} loading={loading} offline={!isOnline} />
+      <InputForm onSubmit={handleSubmit} loading={loading} offline={!isOnline} />
 
       {loading && <LoadingSpinner label="Analysing the claim and estimating its spread..." />}
 
@@ -75,6 +86,18 @@ export default function Dashboard() {
       )}
 
       {result && !loading && <ResultCard result={result} />}
+
+      {isOnline && (
+        <PredictionHistory
+          items={history.items}
+          total={history.total}
+          loading={history.loading}
+          error={history.error}
+          clearing={history.clearing}
+          onClear={history.clear}
+          onRetry={history.refresh}
+        />
+      )}
     </div>
   );
 }
