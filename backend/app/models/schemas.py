@@ -32,6 +32,32 @@ class PredictResponse(BaseModel):
     )
 
 
+# ---------- Prediction history (GET / DELETE /api/predict/history) ----------
+
+class HistoryEntry(BaseModel):
+    id: int = Field(..., description="Increasing number; never reused, even after the history is cleared")
+    created_at: str = Field(..., description="When the claim was checked (UTC, ISO 8601)")
+    text: str = Field(..., description="The claim as the user typed it")
+    veracity_label: str
+    veracity_score: float = Field(..., ge=0.0, le=1.0)
+    spread_risk: str
+    expected_reach: int = Field(..., ge=0)
+    user_followers: Optional[int] = None
+    user_verified: Optional[bool] = None
+    baseline_label: Optional[str] = Field(default=None, description="TF-IDF verdict; null if the baseline is not loaded")
+
+
+class HistoryResponse(BaseModel):
+    items: List[HistoryEntry] = Field(..., description="Newest first")
+    total: int = Field(..., description="Entries stored on the server (may be more than `items` when `limit` is used)")
+    capacity: int = Field(..., description="The oldest entry is dropped once the store holds this many")
+
+
+class HistoryClearResponse(BaseModel):
+    status: str
+    cleared: int = Field(..., description="How many entries were removed")
+
+
 # ---------- Model metrics (GET /api/metrics) ----------
 
 class BaselineMetrics(BaseModel):
