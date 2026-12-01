@@ -2,13 +2,204 @@
  * Role/Owner: Member 2 (ML & Data Engineering Lead)
  * Core Responsibility: Design system B (Linear) token values, scoped to the /preview/linear trial
  * Key Interface/Contract: Overrides the --ds-* variables defined in src/index.css, only inside [data-ds="linear"].
- *   Loaded with the trial's page chunk, so the real app never downloads it. Values come from docs/design-refs/linear/README.md.
+ *   Loaded with the trial's page chunk, so the real app never downloads it. Values come from
+ *   docs/design-refs/linear/README.md (read from linear.app's CSS); greys are lifted until they pass WCAG AA.
+ *
+ * Brief
+ *   Register:  Product
+ *   Scene:     The same student, tutor or marker, often demoing on a laptop in a lecture room; they want the tool to
+ *              feel fast and precise.
+ *   Direction: Quiet precision instrument, warmed by one pastel verdict card so it is friendlier than pure Linear.
+ *   Color:     Restrained. Dark first: layered near-blacks #08090a / #0f1011 / #141516, text #f7f8f8 / #d0d6e0 /
+ *              #8a8f98, indigo accent; one pastel blue-to-lavender card. Red and green mean verdicts only.
+ *   Type:      Inter Variable, weights 400 / 510 / 590, tight negative tracking on headings.
+ *   Signature: Motion: results sharpen in (blur and slide, 0.16 s), panels settle with a soft spring, hovers in 0.1 s.
+ *   Dials:     variance 3, motion 6, density 6
  */
 
+/* Light variant: the reference is dark-first, so light is derived from the same roles. */
 [data-ds="linear"] {
-  /* Light values go here. */
+  --linear-pastel: linear-gradient(160deg, #d6e6ff 0%, #e6e0fb 100%);
+  --linear-ease-out: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --linear-ease-panel: cubic-bezier(0.32, 0.72, 0, 1);
+
+  --ds-canvas: #fbfbfc;
+  --ds-surface: #ffffff;
+  --ds-surface-raised: #f7f8fa;
+  --ds-surface-subtle: #f4f5f8;
+  --ds-surface-veil: rgb(255 255 255 / 0.6);
+  --ds-muted: #eeeff3;
+  --ds-track: #e6e6eb;
+  --ds-hover: #f0f1f4;
+  --ds-disabled: #e6e6eb;
+
+  --ds-line: #e6e6eb;
+  --ds-line-soft: #efeff3;
+  --ds-line-strong: #d5d6dd;
+
+  --ds-fg: #08090a;
+  --ds-fg-secondary: #2a2d33;
+  --ds-fg-control: #3c3f46;
+  --ds-fg-muted: #5e6370;
+  --ds-fg-subtle: #5e6370;
+  --ds-fg-faint: #6b7080;
+  --ds-fg-hint: #6b7080;
+
+  --ds-accent: #5e6ad2;
+  --ds-accent-hover: #4f5bc4;
+  --ds-accent-ring: #5e6ad2;
+  --ds-accent-text: #4a55c0;
+  --ds-accent-soft: #eef0ff;
+  --ds-on-accent: #ffffff;
+
+  --ds-misinfo: #eb5757;
+  --ds-misinfo-strong: #c93b3b;
+  --ds-misinfo-title: #b42d2d;
+  --ds-misinfo-text: #a12828;
+  --ds-misinfo-soft: #fde8e8;
+  --ds-misinfo-wash: #fef3f3;
+  --ds-misinfo-tint: #fff8f8;
+  --ds-misinfo-line: #f6caca;
+  --ds-misinfo-edge: #e98f8f;
+  --ds-factual: #27a644;
+  --ds-factual-title: #146128;
+  --ds-factual-text: #18702e;
+  --ds-factual-soft: #e1f5e6;
+  --ds-factual-tint: #f6fcf7;
+  --ds-factual-line: #bfe6c8;
+  --ds-caution: #f0bf00;
+  --ds-caution-text: #7a5a00;
+  --ds-caution-soft: #fdf3cc;
+  --ds-caution-wash: #fffae6;
+  --ds-caution-line: #f3df99;
+
+  --ds-chart-misinfo: #eb5757;
+  --ds-chart-factual: #27a644;
+  --ds-chart-guide: #c9cbd2;
+
+  --ds-radius-control: 6px;
+  --ds-radius-card: 12px;
+  --ds-font-sans: "Inter Variable", "SF Pro Display", system-ui, sans-serif;
+  --ds-ease-standard: var(--linear-ease-out);
+
+  font-feature-settings: "cv11", "ss01";
 }
 
+/* Dark: the primary design, with the layered near-blacks from linear.app. */
 .dark [data-ds="linear"] {
-  /* Dark values go here. */
+  --ds-canvas: #08090a;
+  --ds-surface: #0f1011;
+  --ds-surface-raised: #141516;
+  --ds-surface-subtle: #191a1b;
+  --ds-surface-veil: rgb(255 255 255 / 0.02);
+  --ds-muted: #1c1c1f;
+  --ds-track: #232326;
+  --ds-hover: #191a1b;
+  --ds-disabled: #232326;
+
+  --ds-line: #23252a;
+  --ds-line-soft: #1c1d20;
+  --ds-line-strong: #34343a;
+
+  --ds-fg: #f7f8f8;
+  --ds-fg-secondary: #d0d6e0;
+  --ds-fg-control: #d0d6e0;
+  --ds-fg-muted: #8a8f98;
+  --ds-fg-subtle: #8a8f98;
+  --ds-fg-faint: #868a93;
+  --ds-fg-hint: #868a93;
+
+  --ds-accent: #5e6ad2;
+  --ds-accent-hover: #4f5bc4;
+  --ds-accent-ring: #7170ff;
+  --ds-accent-text: #828fff;
+  --ds-accent-soft: rgb(113 112 255 / 0.14);
+  --ds-on-accent: #ffffff;
+
+  --ds-misinfo: #eb5757;
+  --ds-misinfo-strong: #c93b3b;
+  --ds-misinfo-title: #ff7b7b;
+  --ds-misinfo-text: #ff9d9d;
+  --ds-misinfo-soft: rgb(235 87 87 / 0.14);
+  --ds-misinfo-wash: rgb(235 87 87 / 0.08);
+  --ds-misinfo-tint: rgb(235 87 87 / 0.04);
+  --ds-misinfo-line: rgb(235 87 87 / 0.28);
+  --ds-misinfo-edge: #a14646;
+  --ds-factual: #27a644;
+  --ds-factual-title: #4cc76a;
+  --ds-factual-text: #7ad98f;
+  --ds-factual-soft: rgb(39 166 68 / 0.16);
+  --ds-factual-tint: rgb(39 166 68 / 0.04);
+  --ds-factual-line: rgb(39 166 68 / 0.3);
+  --ds-caution: #f0bf00;
+  --ds-caution-text: #f5d36b;
+  --ds-caution-soft: rgb(240 191 0 / 0.14);
+  --ds-caution-wash: rgb(240 191 0 / 0.08);
+  --ds-caution-line: rgb(240 191 0 / 0.3);
+
+  --ds-chart-misinfo: #eb5757;
+  --ds-chart-factual: #27a644;
+  --ds-chart-guide: #3e4148;
+}
+
+/*
+ * The pastel verdict card keeps dark ink in both themes, like the colour cards on linear.app. Custom properties set on
+ * the card itself win over the inherited theme values.
+ */
+[data-ds="linear"] .linear-on-pastel {
+  --ds-fg: #08090a;
+  --ds-fg-secondary: #2a2d33;
+  --ds-fg-muted: #3c3f46;
+  --ds-fg-subtle: #3c3f46;
+  --ds-fg-faint: #3c3f46;
+  --ds-track: rgb(8 9 10 / 0.14);
+  --ds-accent-ring: #4a55c0;
+  --ds-misinfo-title: #a12828;
+  --ds-misinfo-text: #a12828;
+  --ds-misinfo-soft: #fde8e8;
+  --ds-misinfo-line: #f6caca;
+  --ds-factual-title: #146128;
+  --ds-factual-text: #146128;
+  --ds-factual-soft: #e1f5e6;
+  --ds-factual-line: #bfe6c8;
+  --ds-caution-text: #6b4f00;
+  --ds-caution-soft: #fdf3cc;
+  --ds-caution-line: #f3df99;
+  background-image: var(--linear-pastel);
+  color: var(--ds-fg);
+}
+
+/* Linear's loading shimmer: a soft highlight sweeping across a placeholder. Off with reduced motion. */
+[data-ds="linear"] .linear-shimmer {
+  background-image: linear-gradient(90deg, transparent 0%, rgb(255 255 255 / 0.06) 50%, transparent 100%);
+  background-size: 200% 100%;
+  animation: linear-shimmer-sweep 1.2s linear infinite;
+}
+
+[data-ds="linear"]:not(.dark *) .linear-shimmer {
+  background-image: linear-gradient(90deg, transparent 0%, rgb(8 9 10 / 0.05) 50%, transparent 100%);
+}
+
+@keyframes linear-shimmer-sweep {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+/* Quick hover colour changes everywhere in the trial, as on linear.app (0.1 s, ease-out-quad). */
+[data-ds="linear"] :is(a, button) {
+  transition-duration: 0.1s;
+  transition-timing-function: var(--linear-ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-ds="linear"] .linear-shimmer {
+    animation: none;
+  }
+  [data-ds="linear"] :is(a, button) {
+    transition-duration: 0s;
+  }
 }
