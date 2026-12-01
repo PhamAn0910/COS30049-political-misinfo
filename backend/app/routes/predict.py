@@ -5,7 +5,7 @@
 from fastapi import APIRouter, HTTPException, Request
 from app.models.schemas import PredictRequest, PredictResponse
 from app.services.preprocessor import preprocess_political_text
-from app.services.inference import ModelNotLoadedError, predict_claim
+from app.services.inference import ModelNotLoadedError, predict_baseline, predict_claim
 from app.services.cascade import predict_spread
 
 router = APIRouter(tags=["Prediction"])
@@ -46,6 +46,7 @@ async def predict(request: Request, body: PredictRequest):
         expected_reach=spread_result.get("predicted_reach", 0),
         confidence_breakdown=veracity_result.get("scores", {}),
         preprocessed_text=cleaned,
+        baseline_prediction=predict_baseline(cleaned, models.get("tfidf_baseline")),
     )
 
 
