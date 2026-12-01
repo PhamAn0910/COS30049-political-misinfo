@@ -8,10 +8,10 @@ export default function Footer() {
   return (
     <footer className="border-t border-line bg-surface py-4 px-6 text-center text-xs text-fg-subtle">
       <p>
-        COS30048/COS30049 — Automated Political & Breaking News Misinformation Detection System
+        COS30048/COS30049 | Automated Political & Breaking News Misinformation Detection System
       </p>
       <p className="mt-1">
-        Powered by DistilBERT (INT8 Quantized) & Ridge Cascade Regressor | Datasets: PHEME + FakeNewsNet PolitiFact
+        Powered by DistilBERT (INT8 Quantized), TF-IDF Logistic Regressor & Ridge Cascade Regressor | Datasets: PHEME + FakeNewsNet PolitiFact
       </p>
     </footer>
   );

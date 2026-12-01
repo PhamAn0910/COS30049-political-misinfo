@@ -8,7 +8,7 @@ export default function StatusBadge({ status }) {
   // `short` is shown on narrow screens so the badge fits next to the menu button.
   const view =
     status === 'ok'
-      ? { dot: 'bg-factual animate-pulse', text: 'Backend Online (INT8 Active)', short: 'Online' }
+      ? { dot: 'bg-factual animate-pulse', text: 'Backend Online', short: 'Online' }
       : status == null
         ? { dot: 'bg-caution animate-pulse', text: 'Connecting to backend...', short: 'Connecting' }
         : { dot: 'bg-misinfo animate-pulse', text: 'Backend Offline (retrying)', short: 'Offline' };
