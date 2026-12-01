@@ -13,7 +13,7 @@ export function confidenceBand(score) {
 
 export default function ConfidenceGauge({ score = 0.5, isMisinfo = false }) {
   const percentage = Math.round(score * 100);
-  const strokeColor = isMisinfo ? '#ef4444' : '#10b981';
+  const strokeColor = isMisinfo ? 'var(--ds-chart-misinfo)' : 'var(--ds-chart-factual)';
   const band = confidenceBand(score);
 
   return (
@@ -21,7 +21,7 @@ export default function ConfidenceGauge({ score = 0.5, isMisinfo = false }) {
       <div className="relative flex h-28 w-28 items-center justify-center">
         <svg className="h-full w-full -rotate-90 transform" viewBox="0 0 36 36" aria-hidden="true">
           <path
-            className="text-slate-200 dark:text-slate-800"
+            className="text-track"
             strokeWidth="3.5"
             stroke="currentColor"
             fill="none"
@@ -40,8 +40,8 @@ export default function ConfidenceGauge({ score = 0.5, isMisinfo = false }) {
           <span className="text-xl font-bold">{(score * 100).toFixed(1)}%</span>
         </div>
       </div>
-      <span className="mt-1 text-xs font-semibold text-slate-700 dark:text-slate-300">{band.word}</span>
-      <span className="text-xs text-slate-500">Model confidence</span>
+      <span className="mt-1 text-xs font-semibold text-fg-secondary">{band.word}</span>
+      <span className="text-xs text-fg-faint">Model confidence</span>
     </div>
   );
 }

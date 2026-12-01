@@ -11,14 +11,14 @@ import { useTheme } from '../../hooks/useTheme.js';
 import { NAV_ITEMS } from './navItems.js';
 
 const linkClass = ({ isActive }) =>
-  `inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+  `inline-flex items-center gap-2 rounded-control px-3 py-2 text-sm font-medium transition-colors ${
     isActive
-      ? 'bg-brand-50 text-brand-700 dark:bg-brand-950 dark:text-brand-400'
-      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-900 dark:hover:text-slate-100'
+      ? 'bg-accent-soft text-accent-text'
+      : 'text-fg-muted hover:bg-hover hover:text-fg'
   }`;
 
 const iconButtonClass =
-  'inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 dark:border-slate-800 dark:text-slate-300 dark:hover:bg-slate-900';
+  'inline-flex h-9 w-9 items-center justify-center rounded-control border border-line text-fg-control hover:bg-hover';
 
 function NavLinks({ vertical = false }) {
   return (
@@ -54,11 +54,11 @@ export default function Header() {
   const nextTheme = theme === 'dark' ? 'light' : 'dark';
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur dark:border-slate-800 dark:bg-slate-950/95">
+    <header className="sticky top-0 z-40 border-b border-line bg-surface/95 backdrop-blur">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 md:px-6">
-        <Link to="/" className="flex items-center gap-2 rounded-lg text-lg font-bold tracking-tight" aria-label="MisinfoDetector, go to Check a claim">
-          <span><span className="text-red-500">Misinfo</span><span className="text-brand-600 dark:text-brand-400">Detector</span></span>
-          <span className="hidden rounded bg-slate-100 px-2 py-0.5 text-xs font-normal text-slate-600 xl:inline dark:bg-slate-800 dark:text-slate-400">
+        <Link to="/" className="flex items-center gap-2 rounded-control text-lg font-bold tracking-tight" aria-label="MisinfoDetector, go to Check a claim">
+          <span><span className="text-misinfo">Misinfo</span><span className="text-accent-text">Detector</span></span>
+          <span className="hidden rounded bg-muted px-2 py-0.5 text-xs font-normal text-fg-muted xl:inline">
             PolitiFact + PHEME
           </span>
         </Link>
@@ -93,7 +93,7 @@ export default function Header() {
       </div>
 
       {menuOpen && (
-        <nav id="mobile-nav" aria-label="Main" className="border-t border-slate-200 px-4 py-3 md:hidden dark:border-slate-800">
+        <nav id="mobile-nav" aria-label="Main" className="border-t border-line px-4 py-3 md:hidden">
           <NavLinks vertical />
         </nav>
       )}

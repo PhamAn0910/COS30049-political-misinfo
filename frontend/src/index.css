@@ -1,7 +1,9 @@
 /*
- * Role/Owner: Member 1 (Full-Stack & Integration Lead)
- * Core Responsibility: Tailwind CSS import, design tokens (brand colours) and global styling
- * Key Interface/Contract: Imported by `src/main.jsx` for global application-wide presentation
+ * Role/Owner: Member 1 (Full-Stack & Integration Lead); semantic token layer by Member 2
+ * Core Responsibility: Tailwind CSS import, design tokens (brand colours and semantic roles) and global styling
+ * Key Interface/Contract: Imported by `src/main.jsx` for global application-wide presentation. Components colour
+ *   themselves with the semantic utilities below (bg-surface, text-fg-muted, border-line, bg-misinfo-soft...),
+ *   whose values switch with the `dark` class, so they need no `dark:` variant of their own.
  */
 
 @import "tailwindcss";
@@ -15,7 +17,7 @@
 /*
  * Design tokens. Tailwind v4 reads them from here, not from a tailwind.config.js file.
  * Each --color-brand-N variable creates the bg-brand-N, text-brand-N, border-brand-N... classes.
- * The brand palette is Tailwind's sky scale.
+ * The brand palette is Tailwind's sky scale. Pages not yet on the semantic tokens still use it directly.
  */
 @theme {
   --color-brand-50: #f0f9ff;
@@ -28,10 +30,189 @@
   --color-brand-950: #082f49;
 }
 
+/*
+ * Semantic roles. `inline` makes each utility read the --ds-* variable at runtime, so redefining the variables
+ * (in .dark below, or on any wrapper element) restyles everything inside without touching components.
+ */
+@theme inline {
+  /* Surfaces */
+  --color-canvas: var(--ds-canvas); /* page background */
+  --color-surface: var(--ds-surface); /* cards, header, footer */
+  --color-surface-raised: var(--ds-surface-raised); /* cards and fields inside a card */
+  --color-surface-subtle: var(--ds-surface-subtle); /* chips, status pill */
+  --color-surface-veil: var(--ds-surface-veil); /* translucent panel over a tinted card */
+  --color-muted: var(--ds-muted); /* small badges, thin progress tracks */
+  --color-track: var(--ds-track); /* gauge ring, split bar background */
+  --color-hover: var(--ds-hover); /* hover fill for quiet buttons and links */
+  --color-disabled: var(--ds-disabled); /* disabled button fill */
+
+  /* Lines */
+  --color-line: var(--ds-line);
+  --color-line-soft: var(--ds-line-soft); /* table row dividers */
+  --color-line-strong: var(--ds-line-strong); /* field and outline-button borders */
+
+  /* Text */
+  --color-fg: var(--ds-fg); /* headings and main text */
+  --color-fg-secondary: var(--ds-fg-secondary); /* body text, labels */
+  --color-fg-control: var(--ds-fg-control); /* text on quiet outline buttons */
+  --color-fg-muted: var(--ds-fg-muted); /* secondary labels, inactive nav */
+  --color-fg-subtle: var(--ds-fg-subtle); /* hints and descriptions */
+  --color-fg-faint: var(--ds-fg-faint); /* captions, table headers */
+  --color-fg-hint: var(--ds-fg-hint); /* counters, source tags */
+
+  /* Accent: primary action, selection, focus */
+  --color-accent: var(--ds-accent);
+  --color-accent-hover: var(--ds-accent-hover);
+  --color-accent-ring: var(--ds-accent-ring);
+  --color-accent-text: var(--ds-accent-text); /* accent-coloured text and links */
+  --color-accent-soft: var(--ds-accent-soft); /* selected nav item, hovered chip */
+  --color-on-accent: var(--ds-on-accent); /* text on a solid accent or verdict fill */
+
+  /*
+   * Verdicts. Red means misinformation and green means factual everywhere in the app; amber is a caution.
+   * Keep these for verdicts and their warnings only.
+   */
+  --color-misinfo: var(--ds-misinfo); /* solid: bars, dots, error focus */
+  --color-misinfo-strong: var(--ds-misinfo-strong); /* destructive button */
+  --color-misinfo-title: var(--ds-misinfo-title); /* verdict heading, field error text */
+  --color-misinfo-text: var(--ds-misinfo-text); /* text on soft or wash fills */
+  --color-misinfo-soft: var(--ds-misinfo-soft); /* chips and badges */
+  --color-misinfo-wash: var(--ds-misinfo-wash); /* alert panels */
+  --color-misinfo-tint: var(--ds-misinfo-tint); /* result card background */
+  --color-misinfo-line: var(--ds-misinfo-line);
+  --color-misinfo-edge: var(--ds-misinfo-edge); /* invalid field border */
+  --color-factual: var(--ds-factual);
+  --color-factual-title: var(--ds-factual-title);
+  --color-factual-text: var(--ds-factual-text);
+  --color-factual-soft: var(--ds-factual-soft);
+  --color-factual-tint: var(--ds-factual-tint);
+  --color-factual-line: var(--ds-factual-line);
+  --color-caution: var(--ds-caution);
+  --color-caution-text: var(--ds-caution-text);
+  --color-caution-soft: var(--ds-caution-soft);
+  --color-caution-wash: var(--ds-caution-wash);
+  --color-caution-line: var(--ds-caution-line);
+
+  /* Shape, type and motion */
+  --radius-control: var(--ds-radius-control); /* buttons, fields, small panels */
+  --radius-card: var(--ds-radius-card); /* cards and sections */
+  --font-sans: var(--ds-font-sans);
+  --ease-standard: var(--ds-ease-standard);
+}
+
+/*
+ * Today's values. A design trial overrides the same variables on its own wrapper, for example
+ * [data-ds="eilo"] { ... } and .dark [data-ds="eilo"] { ... }. A wrapper that changes --ds-font-sans must also set
+ * `font-family: var(--ds-font-sans)` itself, because <html> has already resolved the inherited font.
+ */
 :root {
-  font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
+  --ds-canvas: --theme(--color-slate-50);
+  --ds-surface: --theme(--color-white);
+  --ds-surface-raised: --theme(--color-white);
+  --ds-surface-subtle: --theme(--color-slate-50);
+  --ds-surface-veil: color-mix(in oklab, --theme(--color-white) 70%, transparent);
+  --ds-muted: --theme(--color-slate-100);
+  --ds-track: --theme(--color-slate-200);
+  --ds-hover: --theme(--color-slate-100);
+  --ds-disabled: --theme(--color-slate-300);
+
+  --ds-line: --theme(--color-slate-200);
+  --ds-line-soft: --theme(--color-slate-100);
+  --ds-line-strong: --theme(--color-slate-300);
+
+  --ds-fg: --theme(--color-slate-900);
+  --ds-fg-secondary: --theme(--color-slate-700);
+  --ds-fg-control: --theme(--color-slate-600);
+  --ds-fg-muted: --theme(--color-slate-600);
+  --ds-fg-subtle: --theme(--color-slate-500);
+  --ds-fg-faint: --theme(--color-slate-500);
+  --ds-fg-hint: --theme(--color-slate-400);
+
+  --ds-accent: --theme(--color-brand-600);
+  --ds-accent-hover: --theme(--color-brand-700);
+  --ds-accent-ring: --theme(--color-brand-500);
+  --ds-accent-text: --theme(--color-brand-700);
+  --ds-accent-soft: --theme(--color-brand-50);
+  --ds-on-accent: --theme(--color-white);
+
+  --ds-misinfo: --theme(--color-red-500);
+  --ds-misinfo-strong: --theme(--color-red-600);
+  --ds-misinfo-title: --theme(--color-red-700);
+  --ds-misinfo-text: --theme(--color-red-800);
+  --ds-misinfo-soft: --theme(--color-red-100);
+  --ds-misinfo-wash: --theme(--color-red-50);
+  --ds-misinfo-tint: color-mix(in oklab, --theme(--color-red-50) 50%, transparent);
+  --ds-misinfo-line: --theme(--color-red-200);
+  --ds-misinfo-edge: --theme(--color-red-400);
+  --ds-factual: --theme(--color-emerald-500);
+  --ds-factual-title: --theme(--color-emerald-700);
+  --ds-factual-text: --theme(--color-emerald-800);
+  --ds-factual-soft: --theme(--color-emerald-100);
+  --ds-factual-tint: color-mix(in oklab, --theme(--color-emerald-50) 50%, transparent);
+  --ds-factual-line: --theme(--color-emerald-200);
+  --ds-caution: --theme(--color-amber-400);
+  --ds-caution-text: --theme(--color-amber-800);
+  --ds-caution-soft: --theme(--color-amber-100);
+  --ds-caution-wash: --theme(--color-amber-50);
+  --ds-caution-line: --theme(--color-amber-200);
+
+  /* Chart colours stay hex, as in components/Charts/chartTheme.js, so SVG charts match the other pages. */
+  --ds-chart-misinfo: #ef4444;
+  --ds-chart-factual: #10b981;
+  --ds-chart-guide: #94a3b8;
+
+  --ds-radius-control: --theme(--radius-lg);
+  --ds-radius-card: --theme(--radius-xl);
+  --ds-font-sans: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
+  --ds-ease-standard: --theme(--ease-in-out);
+
+  font-family: var(--ds-font-sans);
   line-height: 1.5;
   font-weight: 400;
+}
+
+.dark {
+  --ds-canvas: --theme(--color-slate-900);
+  --ds-surface: --theme(--color-slate-950);
+  --ds-surface-raised: --theme(--color-slate-900);
+  --ds-surface-subtle: --theme(--color-slate-900);
+  --ds-surface-veil: color-mix(in oklab, --theme(--color-slate-950) 50%, transparent);
+  --ds-muted: --theme(--color-slate-800);
+  --ds-track: --theme(--color-slate-800);
+  --ds-hover: --theme(--color-slate-900);
+  --ds-disabled: --theme(--color-slate-800);
+
+  --ds-line: --theme(--color-slate-800);
+  --ds-line-soft: --theme(--color-slate-800);
+  --ds-line-strong: --theme(--color-slate-700);
+
+  --ds-fg: --theme(--color-slate-100);
+  --ds-fg-secondary: --theme(--color-slate-300);
+  --ds-fg-control: --theme(--color-slate-300);
+  --ds-fg-muted: --theme(--color-slate-400);
+  --ds-fg-subtle: --theme(--color-slate-400);
+  --ds-fg-faint: --theme(--color-slate-500);
+  --ds-fg-hint: --theme(--color-slate-400);
+
+  --ds-accent-text: --theme(--color-brand-400);
+  --ds-accent-soft: --theme(--color-brand-950);
+
+  --ds-misinfo-title: --theme(--color-red-400);
+  --ds-misinfo-text: --theme(--color-red-300);
+  --ds-misinfo-soft: --theme(--color-red-950);
+  --ds-misinfo-wash: color-mix(in oklab, --theme(--color-red-950) 40%, transparent);
+  --ds-misinfo-tint: color-mix(in oklab, --theme(--color-red-950) 20%, transparent);
+  --ds-misinfo-line: --theme(--color-red-900);
+  --ds-misinfo-edge: --theme(--color-red-700);
+  --ds-factual-title: --theme(--color-emerald-400);
+  --ds-factual-text: --theme(--color-emerald-300);
+  --ds-factual-soft: --theme(--color-emerald-950);
+  --ds-factual-tint: color-mix(in oklab, --theme(--color-emerald-950) 20%, transparent);
+  --ds-factual-line: --theme(--color-emerald-900);
+  --ds-caution-text: --theme(--color-amber-300);
+  --ds-caution-soft: --theme(--color-amber-950);
+  --ds-caution-wash: color-mix(in oklab, --theme(--color-amber-950) 40%, transparent);
+  --ds-caution-line: --theme(--color-amber-900);
 }
 
 body {

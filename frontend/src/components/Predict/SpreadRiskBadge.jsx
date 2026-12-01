@@ -8,12 +8,12 @@ export default function SpreadRiskBadge({ riskLevel = 'Low' }) {
   const getBadgeStyle = () => {
     switch (riskLevel?.toLowerCase()) {
       case 'high':
-        return 'bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300 border-red-200';
+        return 'bg-misinfo-soft text-misinfo-text border-misinfo-line';
       case 'moderate':
-        return 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 border-amber-200';
+        return 'bg-caution-soft text-caution-text border-caution-line';
       case 'low':
       default:
-        return 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 border-emerald-200';
+        return 'bg-factual-soft text-factual-text border-factual-line';
     }
   };
 

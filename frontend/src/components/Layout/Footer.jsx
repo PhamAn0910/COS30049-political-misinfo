@@ -6,7 +6,7 @@ import React from 'react';
 
 export default function Footer() {
   return (
-    <footer className="border-t border-slate-200 bg-white py-4 px-6 text-center text-xs text-slate-500 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-400">
+    <footer className="border-t border-line bg-surface py-4 px-6 text-center text-xs text-fg-subtle">
       <p>
         COS30048/COS30049 — Automated Political & Breaking News Misinformation Detection System
       </p>

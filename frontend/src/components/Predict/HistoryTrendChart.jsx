@@ -4,7 +4,7 @@
 
 import React, { useMemo } from 'react';
 import { ResponsiveContainer, BarChart, Bar, Cell, XAxis, YAxis, CartesianGrid, Tooltip, ReferenceLine } from 'recharts';
-import { COLORS, tooltipProps } from '../Charts/chartTheme.js';
+import { tooltipProps } from '../Charts/chartTheme.js';
 
 const MAX_BARS = 20;
 
@@ -53,11 +53,11 @@ export default function HistoryTrendChart({ items }) {
           <CartesianGrid strokeDasharray="3 3" opacity={0.2} vertical={false} />
           <XAxis dataKey="name" tick={{ fontSize: 10 }} interval="preserveStartEnd" />
           <YAxis domain={[0, 100]} ticks={[0, 25, 50, 75, 100]} tickFormatter={(v) => `${v}%`} tick={{ fontSize: 10 }} />
-          <ReferenceLine y={50} stroke="#94a3b8" strokeDasharray="4 4" />
+          <ReferenceLine y={50} stroke="var(--ds-chart-guide)" strokeDasharray="4 4" />
           <Tooltip content={<TrendTooltip />} cursor={{ fill: 'rgba(148,163,184,0.15)' }} />
           <Bar dataKey="misinfo" radius={[4, 4, 0, 0]} maxBarSize={36} animationDuration={400}>
             {data.map((d) => (
-              <Cell key={d.id} fill={d.label === 'misinformation' ? COLORS.bad : COLORS.good} />
+              <Cell key={d.id} fill={d.label === 'misinformation' ? 'var(--ds-chart-misinfo)' : 'var(--ds-chart-factual)'} />
             ))}
           </Bar>
         </BarChart>
