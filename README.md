@@ -106,7 +106,7 @@ python -m pytest -q
 ```
 
 Tests that need the real DistilBERT file are skipped when it is missing. Frontend changes are checked with
-`npm run build`.
+`npm run build`, and new screens follow [docs/design-guidelines.md](docs/design-guidelines.md).
 
 ## API
 

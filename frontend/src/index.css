@@ -15,22 +15,9 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * Design tokens. Tailwind v4 reads them from here, not from a tailwind.config.js file.
- * Each --color-brand-N variable creates the bg-brand-N, text-brand-N, border-brand-N... classes.
- * The brand palette is Tailwind's sky scale. Pages not yet on the semantic tokens still use it directly.
- */
-@theme {
-  --color-brand-50: #f0f9ff;
-  --color-brand-100: #e0f2fe;
-  --color-brand-400: #38bdf8;
-  --color-brand-500: #0ea5e9;
-  --color-brand-600: #0284c7;
-  --color-brand-700: #0369a1;
-  --color-brand-900: #0c4a6e;
-  --color-brand-950: #082f49;
-}
-
-/*
+ * Design tokens. Tailwind v4 reads them from here, not from a tailwind.config.js file; each --color-X creates the
+ * bg-X, text-X, border-X... utilities. docs/design-guidelines.md explains when to use which.
+ *
  * Semantic roles. `inline` makes each utility read the --ds-* variable at runtime, so redefining the variables
  * (in .dark below, or on any wrapper element) restyles everything inside without touching components.
  */
@@ -289,6 +276,14 @@
 /* Recharts colours legend text with the series colour inline; use the readable text colour instead. */
 .recharts-legend-item-text {
   color: var(--ds-fg-secondary) !important;
+}
+
+/* One visible keyboard focus style for every control; components with their own focus ring (fields) override it. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--ds-accent-ring);
+    outline-offset: 2px;
+  }
 }
 
 body {
