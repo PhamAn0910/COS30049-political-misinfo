@@ -1,9 +1,9 @@
 // Role/Owner: Member 2 (ML & Data Engineering Lead)
 // Core Responsibility: Plain-language explanation of a prediction: label, confidence band and spread estimate
-// Key Interface/Contract: Accepts `{ result }` matching `PredictResponse`; rendered inside ResultCard
+// Key Interface/Contract: Accepts `{ result }` matching `PredictResponse`; a full-width white tile below the verdict card
 
 import React from 'react';
-import { confidenceBand } from './ConfidenceGauge.jsx';
+import { confidenceBand } from './confidence.js';
 
 const SPREAD_MEANING = {
   low: 'smaller than most real threads in our data',
@@ -21,14 +21,14 @@ function ProbabilityBar({ factual, misinfo }) {
   return (
     <div>
       <div
-        className="flex h-2.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800"
+        className="flex h-2.5 w-full overflow-hidden rounded-full bg-track"
         role="img"
         aria-label={`Factual ${pct(factual)}, misinformation ${pct(misinfo)}`}
       >
-        <div className="bg-emerald-500" style={{ width: `${factualPct}%` }} />
-        <div className="flex-1 bg-red-500" />
+        <div className="bg-factual" style={{ width: `${factualPct}%` }} />
+        <div className="flex-1 bg-misinfo" />
       </div>
-      <div className="mt-1 flex justify-between text-xs text-slate-500 dark:text-slate-400">
+      <div className="mt-1 flex justify-between text-xs text-fg-subtle">
         <span>Factual {pct(factual)}</span>
         <span>Misinformation {pct(misinfo)}</span>
       </div>
@@ -59,16 +59,18 @@ export default function ResultExplanation({ result }) {
   }[band.tone];
 
   return (
-    <div className="space-y-4 rounded-lg border border-slate-200 bg-white/70 p-4 text-sm text-slate-700 dark:border-slate-800 dark:bg-slate-950/50 dark:text-slate-300">
-      <h4 className="font-semibold text-slate-900 dark:text-slate-100">What this result means</h4>
+    <div className="rounded-card bg-surface p-5 text-sm text-fg-secondary sm:p-6">
+      {/* The tile spans the page; the text keeps a readable line length inside it. */}
+      <div className="max-w-3xl space-y-4">
+      <h2 className="text-lg font-semibold leading-tight text-fg">What this result means</h2>
 
       <section className="space-y-1">
-        <h5 className="text-xs font-semibold uppercase tracking-wide text-slate-500">The label</h5>
+        <h5 className="text-xs font-semibold uppercase tracking-wide text-fg-faint">The label</h5>
         <p>{labelText}</p>
       </section>
 
       <section className="space-y-2">
-        <h5 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+        <h5 className="text-xs font-semibold uppercase tracking-wide text-fg-faint">
           The confidence ({band.word.toLowerCase()})
         </h5>
         <p>{confidenceText}</p>
@@ -76,7 +78,7 @@ export default function ResultExplanation({ result }) {
       </section>
 
       <section className="space-y-1">
-        <h5 className="text-xs font-semibold uppercase tracking-wide text-slate-500">The spread estimate</h5>
+        <h5 className="text-xs font-semibold uppercase tracking-wide text-fg-faint">The spread estimate</h5>
         <p>
           If this author posted it, about <strong>{reach.toLocaleString()}</strong>{' '}
           {reach === 1 ? 'user' : 'users'} would be expected to join the conversation thread. That is{' '}
@@ -86,10 +88,11 @@ export default function ResultExplanation({ result }) {
         </p>
       </section>
 
-      <p className="border-t border-slate-200 pt-3 text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
+      <p className="border-t border-line pt-3 text-xs text-fg-subtle">
         This is a machine-learning estimate based on how the text is written, not a fact-check. Check trusted
         sources before sharing.
       </p>
+      </div>
     </div>
   );
 }

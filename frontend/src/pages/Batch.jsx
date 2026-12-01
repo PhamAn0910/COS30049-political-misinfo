@@ -10,6 +10,8 @@ import { COLORS, tooltipProps } from '../components/Charts/chartTheme.js';
 import { useBatchPredict } from '../hooks/useBatchPredict.js';
 import { MAX_ROWS, MAX_TEXT_LENGTH, resultsToCsv, sampleCsv } from '../utils/batchCsv.js';
 import { downloadTextFile } from '../utils/download.js';
+import TwoToneTitle from '../components/common/TwoToneTitle.jsx';
+import Kpi from '../components/common/Kpi.jsx';
 
 const PAGE_SIZE = 15;
 const FILTERS = [
@@ -21,24 +23,15 @@ const FILTERS = [
 const RISK_COLORS = { High: COLORS.bad, Moderate: COLORS.warn, Low: COLORS.good };
 
 const buttonClass =
-  'inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-50';
+  'inline-flex items-center gap-2 rounded-control px-3 py-2 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-50';
 
-function Kpi({ label, value, hint }) {
-  return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-950">
-      <div className="text-xs font-medium text-slate-500 dark:text-slate-400">{label}</div>
-      <div className="mt-1 text-2xl font-bold text-slate-900 dark:text-slate-100">{value}</div>
-      {hint && <div className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{hint}</div>}
-    </div>
-  );
-}
 
 function Verdict({ row }) {
-  if (row.status === 'pending') return <span className="text-slate-400">Not analysed</span>;
-  if (row.status === 'error') return <span className="text-amber-500">Problem</span>;
+  if (row.status === 'pending') return <span className="text-fg-hint">Not analysed</span>;
+  if (row.status === 'error') return <span className="text-caution-text">Problem</span>;
   const bad = row.label === 'misinformation';
   return (
-    <span className={`rounded px-2 py-0.5 text-xs font-semibold ${bad ? 'bg-red-500/20 text-red-400' : 'bg-emerald-500/20 text-emerald-400'}`}>
+    <span className={`rounded px-2 py-0.5 text-xs font-semibold ${bad ? 'bg-misinfo/20 text-misinfo-title' : 'bg-factual/20 text-factual-title'}`}>
       {bad ? 'Misinformation' : 'Factual'}
     </span>
   );
@@ -106,17 +99,17 @@ export default function Batch() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">Batch Analysis</h1>
-        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+        <TwoToneTitle as="h1" size="display" first="Batch check" second={`up to ${MAX_ROWS} claims at once`} />
+        <p className="mt-4 max-w-[70ch] text-sm text-fg-subtle">
           Upload a CSV with up to {MAX_ROWS} claims and get a verdict and spread risk for each one. The first line must name the columns:
-          <code className="mx-1 rounded bg-slate-100 px-1 dark:bg-slate-800">text</code> (required),
-          <code className="mx-1 rounded bg-slate-100 px-1 dark:bg-slate-800">followers</code> and
-          <code className="mx-1 rounded bg-slate-100 px-1 dark:bg-slate-800">verified</code> (optional).
+          <code className="mx-1 rounded bg-muted px-1">text</code> (required),
+          <code className="mx-1 rounded bg-muted px-1">followers</code> and
+          <code className="mx-1 rounded bg-muted px-1">verified</code> (optional).
         </p>
         <button
           type="button"
           onClick={() => downloadTextFile('sample-claims.csv', sampleCsv(), 'text/csv;charset=utf-8')}
-          className="mt-2 text-xs font-semibold text-sky-600 hover:underline"
+          className="mt-2 min-h-11 text-xs font-semibold text-accent-text underline-offset-2 hover:underline"
         >
           Download a sample CSV
         </button>
@@ -129,7 +122,7 @@ export default function Batch() {
         aria-label="Choose a CSV file"
         onClick={() => !running && inputRef.current?.click()}
         onKeyDown={(e) => {
-          if ((e.key === 'Enter' || e.key === ' ') && !running) inputRef.current?.click();
+          if ((e.key === 'Enter' || e.key === '') && !running) inputRef.current?.click();
         }}
         onDragOver={(e) => {
           e.preventDefault();
@@ -137,15 +130,15 @@ export default function Batch() {
         }}
         onDragLeave={() => setDragging(false)}
         onDrop={handleDrop}
-        className={`flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed p-8 text-center text-sm transition-colors ${
-          dragging ? 'border-sky-500 bg-sky-500/10' : 'border-slate-300 dark:border-slate-700'
+        className={`flex cursor-pointer flex-col items-center justify-center gap-2 rounded-card border-2 border-dashed p-8 text-center text-sm transition-colors ${
+          dragging ? 'border-accent-ring bg-accent/10' : 'border-line-strong'
         }`}
       >
-        <Upload size={28} className="text-slate-400" />
-        <span className="font-medium text-slate-700 dark:text-slate-300">
+        <Upload size={28} className="text-fg-hint" />
+        <span className="font-medium text-fg-secondary">
           {fileName ? fileName : 'Drop a CSV file here, or click to choose one'}
         </span>
-        <span className="text-xs text-slate-500">CSV only, up to 1 MB, {MAX_ROWS} rows, {MAX_TEXT_LENGTH} characters per text</span>
+        <span className="text-xs text-fg-subtle">CSV only, up to 1 MB, {MAX_ROWS} rows, {MAX_TEXT_LENGTH} characters per text</span>
         <input
           ref={inputRef}
           type="file"
@@ -164,23 +157,23 @@ export default function Batch() {
       </div>
 
       {parseError && (
-        <div role="alert" className="rounded-lg border border-red-300 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300">
+        <div role="alert" className="rounded-control border border-misinfo-line bg-misinfo-wash p-3 text-sm text-misinfo-title">
           {parseError}
         </div>
       )}
 
       {/* Check result before running */}
       {rows.length > 0 && !results && (
-        <div className="rounded-xl border border-slate-200 p-4 text-sm dark:border-slate-800">
-          <p className="text-slate-700 dark:text-slate-300">
+        <div className="rounded-card border border-line p-4 text-sm">
+          <p className="text-fg-secondary">
             <strong>{rows.length}</strong> rows read: <strong>{ready}</strong> ready
-            {problems > 0 && <>, <strong className="text-amber-500">{problems}</strong> with a problem (they will be skipped)</>}.
+            {problems > 0 && <>, <strong className="text-caution-text">{problems}</strong> with a problem (they will be skipped)</>}.
           </p>
           {problems > 0 && (
-            <p className="mt-1 text-xs text-slate-500">Row numbers match your spreadsheet, where row 1 is the header.</p>
+            <p className="mt-1 text-xs text-fg-subtle">Row numbers match your spreadsheet, where row 1 is the header.</p>
           )}
           {problems > 0 && (
-            <ul className="mt-2 list-disc pl-5 text-xs text-amber-500">
+            <ul className="mt-2 list-disc pl-5 text-xs text-caution-text">
               {rows.filter((r) => r.error).slice(0, 5).map((r) => (
                 <li key={r.row}>Row {r.row}: {r.error}</li>
               ))}
@@ -188,10 +181,10 @@ export default function Batch() {
             </ul>
           )}
           <div className="mt-3 flex flex-wrap gap-2">
-            <button type="button" onClick={run} disabled={running || ready === 0} className={`${buttonClass} bg-sky-600 text-white hover:bg-sky-500`}>
+            <button type="button" onClick={run} disabled={running || ready === 0} className={`${buttonClass} bg-accent text-on-accent hover:bg-accent`}>
               <Play size={14} /> Analyse {ready} rows
             </button>
-            <button type="button" onClick={reset} disabled={running} className={`${buttonClass} border border-slate-300 text-slate-600 dark:border-slate-700 dark:text-slate-300`}>
+            <button type="button" onClick={reset} disabled={running} className={`${buttonClass} border border-line-strong text-fg-muted  `}>
               <RotateCcw size={14} /> Choose another file
             </button>
           </div>
@@ -206,13 +199,13 @@ export default function Batch() {
             aria-valuemin={0}
             aria-valuemax={progress.total}
             aria-valuenow={progress.done}
-            className="h-2 w-full rounded bg-slate-200 dark:bg-slate-800"
+            className="h-2 w-full rounded bg-track"
           >
-            <div className="h-2 rounded bg-sky-600 transition-all" style={{ width: `${percentDone}%` }} />
+            <div className="h-2 rounded bg-accent transition-all" style={{ width: `${percentDone}%` }} />
           </div>
-          <div className="flex items-center justify-between text-xs text-slate-500">
+          <div className="flex items-center justify-between text-xs text-fg-subtle">
             <span>Analysed {progress.done} of {progress.total} rows ({percentDone}%)</span>
-            <button type="button" onClick={cancel} className={`${buttonClass} border border-slate-300 text-slate-600 dark:border-slate-700 dark:text-slate-300`}>
+            <button type="button" onClick={cancel} className={`${buttonClass} border border-line-strong text-fg-muted  `}>
               <Square size={12} /> Stop
             </button>
           </div>
@@ -220,7 +213,7 @@ export default function Batch() {
       )}
 
       {error && (
-        <div role="alert" className="rounded-lg border border-red-300 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300">
+        <div role="alert" className="rounded-control border border-misinfo-line bg-misinfo-wash p-3 text-sm text-misinfo-title">
           {error} The rows finished before the problem are shown below. Check that the backend is running, then try again.
         </div>
       )}
@@ -229,19 +222,19 @@ export default function Batch() {
       {results && summary && (
         <>
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">Results</h2>
+            <h2 className="text-lg font-semibold text-fg">Results</h2>
             <div className="flex gap-2">
-              <button type="button" onClick={exportResults} className={`${buttonClass} bg-sky-600 text-white hover:bg-sky-500`}>
+              <button type="button" onClick={exportResults} className={`${buttonClass} bg-accent text-on-accent hover:bg-accent`}>
                 <Download size={14} /> Export results (CSV)
               </button>
-              <button type="button" onClick={reset} className={`${buttonClass} border border-slate-300 text-slate-600 dark:border-slate-700 dark:text-slate-300`}>
+              <button type="button" onClick={reset} className={`${buttonClass} border border-line-strong text-fg-muted  `}>
                 <RotateCcw size={14} /> New file
               </button>
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-            <Kpi label="Rows analysed" value={summary.ok} hint={`of ${results.length} in the file`} />
+            <Kpi highlight label="Rows analysed" value={summary.ok} hint={`of ${results.length} in the file`} />
             <Kpi label="Misinformation" value={summary.mis} hint={summary.ok ? `${((100 * summary.mis) / summary.ok).toFixed(1)}% of analysed` : ''} />
             <Kpi label="Factual" value={summary.fact} hint={summary.ok ? `${((100 * summary.fact) / summary.ok).toFixed(1)}% of analysed` : ''} />
             <Kpi label="Not analysed" value={summary.notDone} hint="problems or stopped early" />
@@ -284,8 +277,8 @@ export default function Batch() {
           </div>
 
           {/* Table */}
-          <div className="rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 p-3 dark:border-slate-800">
+          <div className="rounded-card bg-surface">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line p-3">
               <div className="flex flex-wrap gap-1">
                 {FILTERS.map(([id, label]) => (
                   <button
@@ -295,15 +288,15 @@ export default function Batch() {
                       setFilter(id);
                       setPage(0);
                     }}
-                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${
-                      filter === id ? 'bg-sky-600 text-white' : 'border border-slate-300 text-slate-600 dark:border-slate-700 dark:text-slate-300'
+                    className={`rounded-control px-3 py-1.5 text-xs font-semibold ${
+                      filter === id ? 'bg-accent text-on-accent' : 'border border-line-strong text-fg-muted'
                     }`}
                   >
                     {label}
                   </button>
                 ))}
               </div>
-              <label className="flex items-center gap-2 text-xs font-semibold text-slate-500">
+              <label className="flex items-center gap-2 text-xs font-semibold text-fg-subtle">
                 Sort by
                 <select
                   value={sortBy}
@@ -311,7 +304,7 @@ export default function Batch() {
                     setSortBy(e.target.value);
                     setPage(0);
                   }}
-                  className="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
+                  className="rounded-control border border-line-strong bg-surface px-2 py-1 text-xs text-fg-secondary"
                 >
                   <option value="row">Spreadsheet row</option>
                   <option value="confidence">Confidence (high first)</option>
@@ -321,7 +314,7 @@ export default function Batch() {
 
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="text-slate-500">
+                <thead className="text-fg-subtle">
                   <tr>
                     <th className="px-3 py-2" title="Row in your spreadsheet (row 1 is the header)">Row</th>
                     <th className="px-3 py-2">Text</th>
@@ -332,7 +325,7 @@ export default function Batch() {
                     <th className="px-3 py-2">Note</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+                <tbody className="divide-y divide-line">
                   {pageRows.map((r) => (
                     <tr key={r.row}>
                       <td className="px-3 py-2">{r.row}</td>
@@ -341,26 +334,26 @@ export default function Batch() {
                       <td className="px-3 py-2">{r.score != null ? `${(r.score * 100).toFixed(1)}%` : ''}</td>
                       <td className="px-3 py-2">{r.risk ?? ''}</td>
                       <td className="px-3 py-2">{r.reach ?? ''}</td>
-                      <td className="px-3 py-2 text-amber-500">{r.error || (r.status === 'pending' ? 'Stopped before this row.' : '')}</td>
+                      <td className="px-3 py-2 text-caution-text">{r.error || (r.status === 'pending' ? 'Stopped before this row.' : '')}</td>
                     </tr>
                   ))}
                   {pageRows.length === 0 && (
                     <tr>
-                      <td colSpan={7} className="px-3 py-6 text-center text-slate-400">No rows match this filter.</td>
+                      <td colSpan={7} className="px-3 py-6 text-center text-fg-hint">No rows match this filter.</td>
                     </tr>
                   )}
                 </tbody>
               </table>
             </div>
 
-            <div className="flex items-center justify-between border-t border-slate-200 p-3 text-xs text-slate-500 dark:border-slate-800">
+            <div className="flex items-center justify-between border-t border-line p-3 text-xs text-fg-subtle">
               <span>{shown.length} rows</span>
               <div className="flex items-center gap-2">
-                <button type="button" disabled={page === 0} onClick={() => setPage(page - 1)} className={`${buttonClass} border border-slate-300 dark:border-slate-700`}>
+                <button type="button" disabled={page === 0} onClick={() => setPage(page - 1)} className={`${buttonClass} border border-line-strong `}>
                   Previous
                 </button>
                 <span>Page {page + 1} of {pageCount}</span>
-                <button type="button" disabled={page + 1 >= pageCount} onClick={() => setPage(page + 1)} className={`${buttonClass} border border-slate-300 dark:border-slate-700`}>
+                <button type="button" disabled={page + 1 >= pageCount} onClick={() => setPage(page + 1)} className={`${buttonClass} border border-line-strong `}>
                   Next
                 </button>
               </div>

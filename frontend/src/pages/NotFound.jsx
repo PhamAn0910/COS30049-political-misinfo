@@ -4,20 +4,21 @@
 
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import TwoToneTitle from '../components/common/TwoToneTitle.jsx';
 
 export default function NotFound() {
   const { pathname } = useLocation();
   return (
     <div className="mx-auto max-w-xl py-16 text-center">
-      <p className="text-sm font-semibold text-brand-600 dark:text-brand-400">404</p>
-      <h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">Page not found</h1>
-      <p className="mt-2 break-words text-sm text-slate-500 dark:text-slate-400">
-        There is no page at <code className="rounded bg-slate-100 px-1 dark:bg-slate-800">{pathname}</code>. Use the menu
+      <p className="text-sm font-semibold text-accent-text">404</p>
+      <TwoToneTitle as="h1" size="display" first="Page" second="not found" className="mt-2" />
+      <p className="mt-2 break-words text-sm text-fg-subtle">
+        There is no page at <code className="rounded bg-muted px-1">{pathname}</code>. Use the menu
         above, or go back to the claim checker.
       </p>
       <Link
         to="/"
-        className="mt-6 inline-flex rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700"
+        className="mt-6 inline-flex min-h-11 items-center rounded-control bg-accent px-4 py-2 text-sm font-semibold text-on-accent hover:bg-accent-hover"
       >
         Check a claim
       </Link>

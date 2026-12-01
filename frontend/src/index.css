@@ -1,7 +1,9 @@
 /*
- * Role/Owner: Member 1 (Full-Stack & Integration Lead)
- * Core Responsibility: Tailwind CSS import, design tokens (brand colours) and global styling
- * Key Interface/Contract: Imported by `src/main.jsx` for global application-wide presentation
+ * Role/Owner: Member 1 (Full-Stack & Integration Lead); semantic token layer by Member 2
+ * Core Responsibility: Tailwind CSS import, the design system's tokens (semantic roles, Eilo-style highlights) and global styling
+ * Key Interface/Contract: Imported by `src/main.jsx` for global application-wide presentation. Components colour
+ *   themselves with the semantic utilities below (bg-surface, text-fg-muted, border-line, bg-misinfo-soft...),
+ *   whose values switch with the `dark` class, so they need no `dark:` variant of their own.
  */
 
 @import "tailwindcss";
@@ -13,25 +15,293 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * Design tokens. Tailwind v4 reads them from here, not from a tailwind.config.js file.
- * Each --color-brand-N variable creates the bg-brand-N, text-brand-N, border-brand-N... classes.
- * The brand palette is Tailwind's sky scale.
+ * Design tokens. Tailwind v4 reads them from here, not from a tailwind.config.js file; each --color-X creates the
+ * bg-X, text-X, border-X... utilities. docs/design-guidelines.md explains when to use which.
+ *
+ * Semantic roles. `inline` makes each utility read the --ds-* variable at runtime, so redefining the variables
+ * (in .dark below, or on any wrapper element) restyles everything inside without touching components.
  */
-@theme {
-  --color-brand-50: #f0f9ff;
-  --color-brand-100: #e0f2fe;
-  --color-brand-400: #38bdf8;
-  --color-brand-500: #0ea5e9;
-  --color-brand-600: #0284c7;
-  --color-brand-700: #0369a1;
-  --color-brand-900: #0c4a6e;
-  --color-brand-950: #082f49;
+@theme inline {
+  /* Surfaces */
+  --color-canvas: var(--ds-canvas); /* page background */
+  --color-surface: var(--ds-surface); /* cards, header, footer */
+  --color-surface-raised: var(--ds-surface-raised); /* cards and fields inside a card */
+  --color-surface-subtle: var(--ds-surface-subtle); /* chips, status pill */
+  --color-surface-veil: var(--ds-surface-veil); /* translucent panel over a tinted card */
+  --color-muted: var(--ds-muted); /* small badges, thin progress tracks */
+  --color-track: var(--ds-track); /* gauge ring, split bar background */
+  --color-hover: var(--ds-hover); /* hover fill for quiet buttons and links */
+  --color-disabled: var(--ds-disabled); /* disabled button fill */
+
+  /* Lines */
+  --color-line: var(--ds-line);
+  --color-line-soft: var(--ds-line-soft); /* table row dividers */
+  --color-line-strong: var(--ds-line-strong); /* field and outline-button borders */
+
+  /* Text */
+  --color-fg: var(--ds-fg); /* headings and main text */
+  --color-fg-secondary: var(--ds-fg-secondary); /* body text, labels */
+  --color-fg-control: var(--ds-fg-control); /* text on quiet outline buttons */
+  --color-fg-muted: var(--ds-fg-muted); /* secondary labels, inactive nav */
+  --color-fg-subtle: var(--ds-fg-subtle); /* hints and descriptions */
+  --color-fg-faint: var(--ds-fg-faint); /* captions, table headers */
+  --color-fg-hint: var(--ds-fg-hint); /* counters, source tags */
+
+  /* Accent: primary action, selection, focus */
+  --color-accent: var(--ds-accent);
+  --color-accent-hover: var(--ds-accent-hover);
+  --color-accent-ring: var(--ds-accent-ring);
+  --color-accent-text: var(--ds-accent-text); /* accent-coloured text and links */
+  --color-accent-soft: var(--ds-accent-soft); /* selected nav item, hovered chip */
+  --color-on-accent: var(--ds-on-accent); /* text on a solid accent or verdict fill */
+
+  /*
+   * Verdicts. Red means misinformation and green means factual everywhere in the app; amber is a caution.
+   * Keep these for verdicts and their warnings only.
+   */
+  --color-misinfo: var(--ds-misinfo); /* solid: bars, dots, error focus */
+  --color-misinfo-strong: var(--ds-misinfo-strong); /* destructive button */
+  --color-misinfo-title: var(--ds-misinfo-title); /* verdict heading, field error text */
+  --color-misinfo-text: var(--ds-misinfo-text); /* text on soft or wash fills */
+  --color-misinfo-soft: var(--ds-misinfo-soft); /* chips and badges */
+  --color-misinfo-wash: var(--ds-misinfo-wash); /* alert panels */
+  --color-misinfo-tint: var(--ds-misinfo-tint); /* result card background */
+  --color-misinfo-line: var(--ds-misinfo-line);
+  --color-misinfo-edge: var(--ds-misinfo-edge); /* invalid field border */
+  --color-factual: var(--ds-factual);
+  --color-factual-title: var(--ds-factual-title);
+  --color-factual-text: var(--ds-factual-text);
+  --color-factual-soft: var(--ds-factual-soft);
+  --color-factual-tint: var(--ds-factual-tint);
+  --color-factual-line: var(--ds-factual-line);
+  --color-caution: var(--ds-caution);
+  --color-caution-text: var(--ds-caution-text);
+  --color-caution-soft: var(--ds-caution-soft);
+  --color-caution-wash: var(--ds-caution-wash);
+  --color-caution-line: var(--ds-caution-line);
+
+  /*
+   * Highlight fills: whole cards in one soft colour, at most one or two per page (the "Eilo" look the team chose,
+   * docs/design-refs/eilo-dashboard/). Put content on them inside `.on-highlight`, which keeps dark ink in both themes.
+   */
+  --color-highlight-yellow: var(--ds-highlight-yellow);
+  --color-highlight-pink: var(--ds-highlight-pink);
+  --color-highlight-lavender: var(--ds-highlight-lavender);
+  --color-title-grey: var(--ds-title-grey); /* grey half of a large two-tone title */
+
+  /* Shape, type and motion */
+  --radius-control: var(--ds-radius-control); /* buttons, fields, chips, badges */
+  --radius-card: var(--ds-radius-card); /* cards and sections */
+  --font-sans: var(--ds-font-sans);
+  --ease-standard: var(--ds-ease-standard);
 }
 
+/*
+ * Light theme. Greys are darkened from the reference until they pass WCAG AA (4.5:1 for body text).
+ * A wrapper that changes --ds-font-sans must also set `font-family: var(--ds-font-sans)` itself, because <html> has
+ * already resolved the inherited font.
+ */
 :root {
-  font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
+  --ds-canvas: #e9e8ed;
+  /* The pastel wash behind every page (light only), applied by the bg-canvas-wash utility below. */
+  --ds-canvas-wash:
+    radial-gradient(55% 45% at 0% 0%, rgb(253 243 119 / 0.32), transparent 70%),
+    radial-gradient(45% 50% at 100% 25%, rgb(247 209 224 / 0.55), transparent 70%),
+    radial-gradient(60% 55% at 55% 100%, rgb(220 217 236 / 0.75), transparent 70%);
+  --ds-surface: #ffffff;
+  --ds-surface-raised: #f4f3f6;
+  --ds-surface-subtle: #f1f0f4;
+  --ds-surface-veil: rgb(255 255 255 / 0.72);
+  --ds-muted: #e6e5ea;
+  --ds-track: #dcdbe1;
+  --ds-hover: #e6e5ea;
+  --ds-disabled: #d6d5db;
+
+  --ds-line: #e1e0e6;
+  --ds-line-soft: #ecebf0;
+  --ds-line-strong: #cfced5;
+
+  --ds-fg: #1c1c1e;
+  --ds-fg-secondary: #2c2c30;
+  --ds-fg-control: #3a393f;
+  --ds-fg-muted: #56555b;
+  --ds-fg-subtle: #5f5e64;
+  --ds-fg-faint: #5f5e64;
+  --ds-fg-hint: #66656b;
+
+  /* The primary action is near-black in light mode. */
+  --ds-accent: #1c1c1e;
+  --ds-accent-hover: #3a393f;
+  --ds-accent-ring: #1c1c1e;
+  --ds-accent-text: #1c1c1e;
+  --ds-accent-soft: #f7d1e0;
+  --ds-on-accent: #ffffff;
+
+  --ds-highlight-yellow: #fdf377;
+  --ds-highlight-pink: #f7d1e0;
+  --ds-highlight-lavender: #dcd9ec;
+  --ds-title-grey: #7a7880; /* large text only (3:1) */
+
+  --ds-misinfo: #e5484d;
+  --ds-misinfo-strong: #c9302c;
+  --ds-misinfo-title: #a61b1b;
+  --ds-misinfo-text: #9f1d22;
+  --ds-misinfo-soft: #fbe1e2;
+  --ds-misinfo-wash: #fdf0f0;
+  --ds-misinfo-tint: #fff7f7;
+  --ds-misinfo-line: #f3c3c5;
+  --ds-misinfo-edge: #e98a8d;
+  --ds-factual: #2fa36b;
+  --ds-factual-title: #0d6b3c;
+  --ds-factual-text: #0d6b3c;
+  --ds-factual-soft: #ddf3e6;
+  --ds-factual-tint: #f5fbf7;
+  --ds-factual-line: #b9e2c9;
+  --ds-caution: #f0b429;
+  --ds-caution-text: #7a4300;
+  --ds-caution-soft: #fdf0cc;
+  --ds-caution-wash: #fff8e1;
+  --ds-caution-line: #f3dc9a;
+
+  /* SVG charts read these through var(); D3 and exported images use the fixed colours in Charts/chartTheme.js. */
+  --ds-chart-misinfo: #e5484d;
+  --ds-chart-factual: #2fa36b;
+  --ds-chart-guide: #a4a2a5;
+
+  /* Dropdown chevron in the muted text colour (a data URI cannot read CSS variables). */
+  --ds-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2356555b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+
+  --ds-radius-control: 6px;
+  --ds-radius-card: 8px;
+  --ds-font-sans: "Plus Jakarta Sans Variable", system-ui, sans-serif;
+  --ds-ease-standard: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+
+  font-family: var(--ds-font-sans);
   line-height: 1.5;
   font-weight: 400;
+}
+
+/* Dark theme: flat surfaces (the wash looks muddy on black); the yellow highlight keeps its colour with dark ink. */
+.dark {
+  --ds-canvas: #141416;
+  --ds-canvas-wash: none;
+  --ds-surface: #1c1c1f;
+  --ds-surface-raised: #242428;
+  --ds-surface-subtle: #222226;
+  --ds-surface-veil: rgb(255 255 255 / 0.03);
+  --ds-muted: #2a2a2f;
+  --ds-track: #2f2f35;
+  --ds-hover: #27272c;
+  --ds-disabled: #2f2f35;
+
+  --ds-line: #2c2c31;
+  --ds-line-soft: #242428;
+  --ds-line-strong: #3a3a40;
+
+  --ds-fg: #f2f1f4;
+  --ds-fg-secondary: #dcdbe0;
+  --ds-fg-control: #c9c8ce;
+  --ds-fg-muted: #a3a2a8;
+  --ds-fg-subtle: #98979d;
+  --ds-fg-faint: #8e8d93;
+  --ds-fg-hint: #8e8d93;
+
+  /* In dark mode the primary action turns yellow with dark ink. */
+  --ds-accent: #fdf377;
+  --ds-accent-hover: #fff7a8;
+  --ds-accent-ring: #fdf377;
+  --ds-accent-text: #fdf377;
+  --ds-accent-soft: #3b2a33;
+  --ds-on-accent: #1c1c1e;
+
+  --ds-highlight-pink: #3b2a33;
+  --ds-highlight-lavender: #26243a;
+  --ds-title-grey: #8f8d95;
+
+  --ds-misinfo: #f0555a;
+  --ds-misinfo-strong: #f26b70;
+  --ds-misinfo-title: #ff8a8f;
+  --ds-misinfo-text: #ffb3b6;
+  --ds-misinfo-soft: #3d1d20;
+  --ds-misinfo-wash: rgb(229 72 77 / 0.12);
+  --ds-misinfo-tint: rgb(229 72 77 / 0.06);
+  --ds-misinfo-line: #5c2a2d;
+  --ds-misinfo-edge: #a8474b;
+  --ds-factual: #3fbf7f;
+  --ds-factual-title: #4fd18b;
+  --ds-factual-text: #8fe3b5;
+  --ds-factual-soft: #173826;
+  --ds-factual-tint: rgb(63 191 127 / 0.06);
+  --ds-factual-line: #1f4a33;
+  --ds-caution: #f5b94a;
+  --ds-caution-text: #f5d08a;
+  --ds-caution-soft: #3a2c10;
+  --ds-caution-wash: rgb(245 185 74 / 0.12);
+  --ds-caution-line: #5a4416;
+
+  --ds-chart-misinfo: #f0555a;
+  --ds-chart-factual: #3fbf7f;
+  --ds-chart-guide: #5f5e64;
+
+  --ds-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a3a2a8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+
+/*
+ * Content on the yellow highlight (it stays yellow in dark mode) keeps dark ink in both themes. Pink and lavender
+ * panels turn dark in dark mode, so they use the normal text tokens. Custom properties set on the element itself win over the inherited theme values.
+ */
+.on-highlight {
+  --ds-fg: #1c1c1e;
+  --ds-fg-secondary: #2c2c30;
+  --ds-fg-muted: #46454b;
+  --ds-fg-subtle: #4f4e54;
+  --ds-fg-faint: #4f4e54;
+  --ds-track: rgb(28 28 30 / 0.18);
+  --ds-accent-ring: #1c1c1e;
+  --ds-misinfo-title: #a61b1b;
+  --ds-misinfo-text: #9f1d22;
+  --ds-misinfo-soft: #fbe1e2;
+  --ds-misinfo-line: #f3c3c5;
+  --ds-factual-title: #0d6b3c;
+  --ds-factual-text: #0d6b3c;
+  --ds-factual-soft: #ddf3e6;
+  --ds-factual-line: #b9e2c9;
+  --ds-caution-text: #7a4300;
+  --ds-caution-soft: #fdf0cc;
+  --ds-caution-line: #f3dc9a;
+  color: var(--ds-fg);
+}
+
+/* The pastel wash, fixed so it does not stretch with long pages. */
+@utility bg-canvas-wash {
+  background-image: var(--ds-canvas-wash);
+  background-attachment: fixed;
+}
+
+/* Recharts colours legend text with the series colour inline; use the readable text colour instead. */
+.recharts-legend-item-text {
+  color: var(--ds-fg-secondary) !important;
+}
+
+/* One visible keyboard focus style for every control; components with their own focus ring (fields) override it. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--ds-accent-ring);
+    outline-offset: 2px;
+  }
+}
+
+/*
+ * Dropdowns: the browser's own arrow sits against the right edge, so it is replaced by a chevron set 12 px in, with
+ * room for it in the right padding. Unlayered on purpose, so it wins over a component's px-* utility.
+ */
+select {
+  appearance: none;
+  background-image: var(--ds-select-chevron);
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 1rem;
+  padding-right: 2.5rem;
 }
 
 body {

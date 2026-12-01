@@ -6,7 +6,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import * as d3 from 'd3';
 import { ZoomIn, ZoomOut, RotateCcw, Download } from 'lucide-react';
-import { COLORS, communityColor } from './chartTheme.js';
+import { COLORS, TOOLTIP, communityColor } from './chartTheme.js';
 import { downloadTextFile } from '../../utils/download.js';
 
 const VERACITY_COLOR = { factual: COLORS.good, misinformation: COLORS.bad };
@@ -118,13 +118,13 @@ export default function NetworkGraph({
       .attr('text-anchor', 'middle')
       .attr('font-size', 12)
       .attr('font-weight', 600)
-      .attr('fill', '#94a3b8')
+      .attr('fill', COLORS.tfidf)
       .attr('pointer-events', 'none')
       .text((c) => `Community ${c}`);
 
     const link = root
       .append('g')
-      .attr('stroke', '#94a3b8')
+      .attr('stroke', COLORS.tfidf)
       .selectAll('line')
       .data(simLinks)
       .join('line')
@@ -250,18 +250,18 @@ export default function NetworkGraph({
     const background = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
     background.setAttribute('width', '100%');
     background.setAttribute('height', '100%');
-    background.setAttribute('fill', '#0f172a');
+    background.setAttribute('fill', TOOLTIP.background);
     clone.insertBefore(background, clone.firstChild);
     downloadTextFile('echo-chamber-graph.svg', new XMLSerializer().serializeToString(clone), 'image/svg+xml;charset=utf-8');
   }, [nodes.length]);
 
   const buttonClass =
-    'rounded-md border border-slate-300 p-1.5 text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800';
+    'inline-flex h-11 w-11 items-center justify-center rounded-control text-fg-muted transition-colors hover:bg-hover hover:text-fg';
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950">
-      <div className="flex items-center justify-between border-b border-slate-200 px-4 py-2 dark:border-slate-800">
-        <h4 className="text-sm font-semibold text-slate-700 dark:text-slate-300">
+    <div className="rounded-card bg-surface">
+      <div className="flex items-center justify-between border-b border-line px-4 py-2">
+        <h4 className="text-sm font-semibold text-fg-secondary">
           User Interaction & Echo Chamber Graph (PHEME)
         </h4>
         <div className="flex gap-1">
@@ -284,22 +284,25 @@ export default function NetworkGraph({
         <svg ref={svgRef} className="block h-full w-full" role="img" aria-label="Force-directed graph of user reply interactions" />
 
         {nodes.length === 0 && (
-          <div className="absolute inset-0 flex items-center justify-center text-sm text-slate-400">
+          <div className="absolute inset-0 flex items-center justify-center text-sm text-fg-hint">
             No users match the current filters.
           </div>
         )}
 
         {tip && (
           <div
-            className="pointer-events-none absolute z-10 w-56 rounded-lg border border-slate-700 bg-slate-900 p-2 text-xs text-slate-200 shadow-lg"
+            className="pointer-events-none absolute z-10 w-56 rounded-control border p-2 text-xs shadow-lg"
             style={{
+              background: TOOLTIP.background,
+              borderColor: TOOLTIP.border,
+              color: TOOLTIP.text,
               left: Math.min(tip.x + 14, Math.max(0, size.w - 230)),
               top: Math.min(tip.y + 14, Math.max(0, size.h - 110)),
             }}
           >
             <div className="font-semibold">{tip.node.label}</div>
             <div>Community {tip.node.community}</div>
-            <div className={tip.node.veracity === 'misinformation' ? 'text-red-400' : 'text-emerald-400'}>
+            <div style={{ color: tip.node.veracity === 'misinformation' ? TOOLTIP.bad : TOOLTIP.good }}>
               {tip.node.veracity === 'misinformation' ? 'Joined at least one false-rumour thread' : 'No false-rumour threads'}
             </div>
             <div>

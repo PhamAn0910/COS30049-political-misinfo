@@ -32,9 +32,9 @@ export function validateFollowers(value) {
 }
 
 const fieldClass =
-  'mt-1 w-full rounded-lg border p-3 text-sm focus:outline-none focus:ring-2 dark:bg-slate-900';
-const okBorder = 'border-slate-300 focus:border-brand-500 focus:ring-brand-500/30 dark:border-slate-700';
-const errorBorder = 'border-red-400 focus:border-red-500 focus:ring-red-500/30 dark:border-red-700';
+  'mt-1 w-full rounded-control border p-3 text-sm focus:outline-none focus:ring-2 bg-surface-raised';
+const okBorder = 'border-line-strong focus:border-accent-ring focus:ring-accent-ring/30';
+const errorBorder = 'border-misinfo-edge focus:border-misinfo focus:ring-misinfo/30';
 
 export default function InputForm({ onSubmit, loading = false, offline = false }) {
   const [text, setText] = useState('');
@@ -78,10 +78,10 @@ export default function InputForm({ onSubmit, loading = false, offline = false }
     <form
       onSubmit={handleSubmit}
       noValidate
-      className="space-y-5 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6 dark:border-slate-800 dark:bg-slate-950"
+      className="space-y-5 rounded-card bg-surface p-4 sm:p-6"
     >
       <div>
-        <label htmlFor="claim-text" className="block text-sm font-semibold text-slate-700 dark:text-slate-300">
+        <label htmlFor="claim-text" className="block text-sm font-semibold text-fg-secondary">
           Political claim or breaking news text
         </label>
         <textarea
@@ -102,15 +102,15 @@ export default function InputForm({ onSubmit, loading = false, offline = false }
         />
         <div id="claim-text-help" className="mt-1 flex justify-between gap-3 text-xs">
           {showTextError ? (
-            <span role="alert" className="text-red-600 dark:text-red-400">{textError}</span>
+            <span role="alert" className="text-misinfo-title">{textError}</span>
           ) : (
-            <span className="text-slate-500 dark:text-slate-400">
+            <span className="text-fg-subtle">
               {MIN_TEXT_LENGTH} to {MAX_TEXT_LENGTH} characters. English works best.
             </span>
           )}
           <span
             className={`shrink-0 tabular-nums ${
-              trimmedLength > MAX_TEXT_LENGTH ? 'text-red-600 dark:text-red-400' : 'text-slate-400'
+              trimmedLength > MAX_TEXT_LENGTH ? 'text-misinfo-title' : 'text-fg-hint'
             }`}
           >
             {trimmedLength}/{MAX_TEXT_LENGTH}
@@ -120,13 +120,13 @@ export default function InputForm({ onSubmit, loading = false, offline = false }
 
       <SampleClaims onPick={pickSample} disabled={loading} />
 
-      <fieldset className="rounded-lg border border-slate-200 p-3 sm:p-4 dark:border-slate-800">
-        <legend className="px-1 text-xs font-medium text-slate-600 dark:text-slate-400">
+      <fieldset className="rounded-control border border-line p-3 sm:p-4">
+        <legend className="px-1 text-xs font-medium text-fg-muted">
           About the author (optional, used only to estimate spread)
         </legend>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div>
-            <label htmlFor="author-followers" className="block text-xs font-medium text-slate-600 dark:text-slate-400">
+            <label htmlFor="author-followers" className="block text-xs font-medium text-fg-muted">
               Follower count
             </label>
             <input
@@ -142,9 +142,9 @@ export default function InputForm({ onSubmit, loading = false, offline = false }
             />
             <p id="author-followers-help" className="mt-1 text-xs">
               {followersError ? (
-                <span role="alert" className="text-red-600 dark:text-red-400">{followersError}</span>
+                <span role="alert" className="text-misinfo-title">{followersError}</span>
               ) : (
-                <span className="text-slate-500 dark:text-slate-400">A whole number, 0 or more.</span>
+                <span className="text-fg-subtle">A whole number, 0 or more.</span>
               )}
             </p>
           </div>
@@ -154,9 +154,9 @@ export default function InputForm({ onSubmit, loading = false, offline = false }
               id="verified-checkbox"
               checked={verified}
               onChange={(e) => setVerified(e.target.checked)}
-              className="h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500"
+              className="h-4 w-4 rounded border-line-strong text-accent focus:ring-accent-ring"
             />
-            <label htmlFor="verified-checkbox" className="text-sm text-slate-700 dark:text-slate-300">
+            <label htmlFor="verified-checkbox" className="text-sm text-fg-secondary">
               Author has a verified badge
             </label>
           </div>
@@ -168,12 +168,12 @@ export default function InputForm({ onSubmit, loading = false, offline = false }
           type="submit"
           disabled={!canSubmit}
           aria-describedby={blockedReason ? 'verify-blocked-reason' : undefined}
-          className="rounded-lg bg-brand-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-brand-700 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-600 dark:disabled:bg-slate-800 dark:disabled:text-slate-400"
+          className="rounded-control bg-accent px-5 py-3 text-sm font-semibold text-on-accent transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:bg-disabled disabled:text-fg-muted"
         >
           {loading ? 'Analysing claim...' : 'Verify claim'}
         </button>
         {blockedReason && !loading && (
-          <p id="verify-blocked-reason" className="text-xs text-slate-500 dark:text-slate-400">
+          <p id="verify-blocked-reason" className="text-xs text-fg-subtle">
             {blockedReason}
           </p>
         )}

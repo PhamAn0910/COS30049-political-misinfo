@@ -36,18 +36,17 @@ function RouteEffects() {
 
 export default function App() {
   const { pathname } = useLocation();
-
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900 dark:bg-slate-900 dark:text-slate-100">
+    <div className="flex min-h-screen flex-col bg-canvas bg-canvas-wash text-fg">
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:shadow dark:focus:bg-slate-950"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-control focus:bg-surface focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:shadow"
       >
         Skip to content
       </a>
       <RouteEffects />
       <Header />
-      <main id="main" className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 md:px-6">
+      <main id="main" className="mx-auto w-full max-w-7xl flex-1 px-4 pb-10 pt-4 md:px-6">
         {/* Keyed by URL, so a crash on one page is cleared by moving to another page. */}
         <ErrorBoundary key={pathname}>
           <Routes>

@@ -22,14 +22,14 @@ export default class ErrorBoundary extends React.Component {
     if (this.state.hasError) {
       return (
         <div className="flex min-h-[60vh] flex-col items-center justify-center p-6 text-center">
-          <div className="rounded-xl border border-red-200 bg-red-50 p-6 dark:border-red-900 dark:bg-red-950">
-            <h2 className="text-lg font-bold text-red-700 dark:text-red-400">Something went wrong</h2>
-            <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
+          <div className="rounded-card border border-misinfo-line bg-misinfo-wash p-6">
+            <h2 className="text-lg font-bold text-misinfo-title">Something went wrong</h2>
+            <p className="mt-2 text-sm text-fg-muted">
               {this.state.error?.message || 'An unexpected rendering error occurred.'}
             </p>
             <button
               onClick={() => window.location.reload()}
-              className="mt-4 rounded-lg bg-red-600 px-4 py-2 text-xs font-semibold text-white hover:bg-red-700"
+              className="mt-4 rounded-control bg-misinfo-strong px-4 py-2 text-xs font-semibold text-on-accent hover:bg-misinfo"
             >
               Reload page
             </button>

@@ -12,7 +12,7 @@ function CommunityTooltip({ active, payload }) {
   if (!active || !payload || payload.length === 0) return null;
   const c = payload[0].payload;
   return (
-    <div style={tooltipProps.contentStyle} className="p-2 text-slate-200">
+    <div style={tooltipProps.contentStyle} className="p-2">
       <div className="font-semibold">Community {c.community}</div>
       <div>False-rumour share: {c.falsePct.toFixed(1)}%</div>
       <div>Users: {c.users}</div>

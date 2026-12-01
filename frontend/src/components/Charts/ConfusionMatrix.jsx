@@ -24,10 +24,14 @@ export default function ConfusionMatrix({ matrix }) {
     { code: 'TP', value: tp, actual: 'Misinformation', predicted: 'Misinformation', correct: true },
   ];
 
+  // A solid tint of green (correct) or red (error) over white: stronger colour = larger share of the actual class.
+  // Solid rather than see-through, so the dark ink on top keeps its contrast in both themes.
   const colour = (cell) => {
     const share = cell.value / rowTotal[cell.actual];            // 0..1 within the actual class
-    const alpha = (0.15 + 0.75 * share).toFixed(2);              // stronger colour = larger share
-    return cell.correct ? `rgba(16, 185, 129, ${alpha})` : `rgba(239, 68, 68, ${alpha})`;
+    const strength = 0.12 + 0.55 * share;
+    const [r, g, b] = cell.correct ? [47, 163, 107] : [229, 72, 77];
+    const mix = (c) => Math.round(255 - (255 - c) * strength);
+    return `rgb(${mix(r)}, ${mix(g)}, ${mix(b)})`;
   };
 
   return (
@@ -37,12 +41,12 @@ export default function ConfusionMatrix({ matrix }) {
     >
       <div className="grid grid-cols-[auto_1fr_1fr] gap-2 text-center text-xs">
         <div />
-        <div className="font-semibold text-slate-500">Predicted: Factual</div>
-        <div className="font-semibold text-slate-500">Predicted: Misinfo</div>
+        <div className="font-semibold text-fg-subtle">Predicted: Factual</div>
+        <div className="font-semibold text-fg-subtle">Predicted: Misinfo</div>
 
         {['Factual', 'Misinformation'].map((actual) => (
           <React.Fragment key={actual}>
-            <div className="flex items-center font-semibold text-slate-500 [writing-mode:vertical-rl] rotate-180">
+            <div className="flex items-center font-semibold text-fg-subtle [writing-mode:vertical-rl] rotate-180">
               Actual: {actual === 'Misinformation' ? 'Misinfo' : actual}
             </div>
             {cells
@@ -51,7 +55,7 @@ export default function ConfusionMatrix({ matrix }) {
                 <div
                   key={c.code}
                   title={`${c.code}: ${c.value} threads that are really ${c.actual.toLowerCase()} and were predicted ${c.predicted.toLowerCase()}`}
-                  className="rounded-lg p-4 text-slate-900 dark:text-white"
+                  className="on-highlight rounded-control p-4"
                   style={{ backgroundColor: colour(c) }}
                 >
                   <div className="text-[11px] font-semibold opacity-80">{c.code}</div>

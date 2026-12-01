@@ -13,8 +13,8 @@ export default function LoadingSpinner({ size = 'md', label = 'Loading...' }) {
 
   return (
     <div className="flex flex-col items-center justify-center space-y-2 p-4">
-      <div className={`animate-spin rounded-full border-brand-500 border-t-transparent ${sizeClasses}`} />
-      {label && <span className="text-xs text-slate-500">{label}</span>}
+      <div className={`animate-spin rounded-full border-accent-ring border-t-transparent ${sizeClasses}`} />
+      {label && <span className="text-xs text-fg-faint">{label}</span>}
     </div>
   );
 }
