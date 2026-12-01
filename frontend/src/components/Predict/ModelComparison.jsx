@@ -8,7 +8,7 @@ const LABEL_TEXT = { misinformation: 'Misinformation', factual: 'Factual' };
 
 function ModelVerdict({ name, method, label, confidence }) {
   const isMisinfo = label === 'misinformation';
-  const percent = Math.round(confidence * 100);
+  const percent = confidence * 100;
 
   return (
     <div className="rounded-lg border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
@@ -23,7 +23,8 @@ function ModelVerdict({ name, method, label, confidence }) {
           {LABEL_TEXT[label] ?? label}
         </span>
         <span className="whitespace-nowrap text-sm font-medium tabular-nums text-slate-700 dark:text-slate-300">
-          {percent}% sure
+          {/* One decimal, like the rest of the result card, so 0.998 reads 99.8% and not 100%. */}
+          {percent.toFixed(1)}% sure
         </span>
       </div>
       <div className="mt-2 h-1.5 w-full rounded-full bg-slate-100 dark:bg-slate-800" aria-hidden="true">
