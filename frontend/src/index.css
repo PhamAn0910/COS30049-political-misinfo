@@ -168,6 +168,9 @@
   --ds-chart-factual: #2fa36b;
   --ds-chart-guide: #a4a2a5;
 
+  /* Dropdown chevron in the muted text colour (a data URI cannot read CSS variables). */
+  --ds-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2356555b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+
   --ds-radius-control: 6px;
   --ds-radius-card: 8px;
   --ds-font-sans: "Plus Jakarta Sans Variable", system-ui, sans-serif;
@@ -239,6 +242,8 @@
   --ds-chart-misinfo: #f0555a;
   --ds-chart-factual: #3fbf7f;
   --ds-chart-guide: #5f5e64;
+
+  --ds-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a3a2a8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 }
 
 /*
@@ -284,6 +289,19 @@
     outline: 2px solid var(--ds-accent-ring);
     outline-offset: 2px;
   }
+}
+
+/*
+ * Dropdowns: the browser's own arrow sits against the right edge, so it is replaced by a chevron set 12 px in, with
+ * room for it in the right padding. Unlayered on purpose, so it wins over a component's px-* utility.
+ */
+select {
+  appearance: none;
+  background-image: var(--ds-select-chevron);
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 1rem;
+  padding-right: 2.5rem;
 }
 
 body {
