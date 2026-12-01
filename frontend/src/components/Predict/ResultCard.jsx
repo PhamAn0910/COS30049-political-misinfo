@@ -6,6 +6,7 @@ import React from 'react';
 import ConfidenceGauge from './ConfidenceGauge.jsx';
 import SpreadRiskBadge from './SpreadRiskBadge.jsx';
 import ResultExplanation from './ResultExplanation.jsx';
+import ModelComparison from './ModelComparison.jsx';
 
 export default function ResultCard({ result }) {
   if (!result) return null;
@@ -41,6 +42,7 @@ export default function ResultCard({ result }) {
       <div className="mt-6">
         <ResultExplanation result={result} />
       </div>
+      <ModelComparison result={result} />
     </div>
   );
 }

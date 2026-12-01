@@ -12,6 +12,13 @@ class PredictRequest(BaseModel):
     user_verified: Optional[bool] = Field(default=False, description="Verification status of the author")
 
 
+class BaselinePrediction(BaseModel):
+    model: str = Field(..., description="Name of the comparison model")
+    label: str = Field(..., description="Baseline outcome: 'factual' or 'misinformation'")
+    confidence: float = Field(..., ge=0.0, le=1.0, description="Probability of the predicted label")
+    scores: Dict[str, float] = Field(default_factory=dict, description="Class probabilities")
+
+
 class PredictResponse(BaseModel):
     veracity_label: str = Field(..., description="Classification outcome: 'factual' or 'misinformation'")
     veracity_score: float = Field(..., ge=0.0, le=1.0, description="Primary model prediction confidence score")
@@ -19,6 +26,10 @@ class PredictResponse(BaseModel):
     expected_reach: int = Field(..., ge=0, description="Predicted cascade user reach")
     confidence_breakdown: Dict[str, float] = Field(default_factory=dict, description="Class probabilities")
     preprocessed_text: Optional[str] = Field(default=None, description="Normalized input text after pipeline")
+    baseline_prediction: Optional[BaselinePrediction] = Field(
+        default=None,
+        description="TF-IDF + Logistic Regression result for the same cleaned text; null if the baseline is not loaded",
+    )
 
 
 # ---------- Model metrics (GET /api/metrics) ----------
