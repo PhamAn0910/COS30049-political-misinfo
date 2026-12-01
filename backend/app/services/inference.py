@@ -21,6 +21,7 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 TOKENIZER_DIR_NAME = "distilbert_tokenizer"
 LABELS = {0: "factual", 1: "misinformation"}
 ARTIFACTS_DOC = "docs/model-artifacts.md"
+BASELINE_MODEL_NAME = "TF-IDF + Logistic Regression"
 
 
 class ModelNotLoadedError(RuntimeError):
@@ -110,3 +111,26 @@ def predict_claim(text: str, model: Any, tokenizer: Any) -> Dict[str, Any]:
     scores = {labels[i]: round(p, 4) for i, p in enumerate(probs)}
     label = labels[max(range(len(probs)), key=probs.__getitem__)]
     return {"label": label, "confidence": scores[label], "scores": scores}
+
+
+def predict_baseline(text: str, artifact: Optional[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
+    """
+    Classify the same cleaned text with the TF-IDF + Logistic Regression baseline saved by notebook 03.
+    The artifact holds the sklearn pipeline, its label names and the 0.5 decision threshold on P(misinformation).
+    Returns None when the artifact is missing or the baseline fails, so the DistilBERT prediction is never blocked.
+    """
+    if artifact is None:
+        return None
+    try:
+        labels = {int(k): v for k, v in artifact.get("labels", LABELS).items()}
+        positive = int(artifact.get("positive_label", 1))
+        p_positive = float(artifact["model"].predict_proba([text])[0][positive])
+        threshold = float(artifact.get("decision_threshold", 0.5))
+        positive_label, negative_label = labels[positive], labels[1 - positive]
+    except Exception:  # an optional side-by-side view must not turn a valid request into a 500
+        logger.exception("TF-IDF baseline prediction failed; returning no baseline result.")
+        return None
+
+    scores = {positive_label: round(p_positive, 4), negative_label: round(1.0 - p_positive, 4)}
+    label = positive_label if p_positive >= threshold else negative_label
+    return {"model": BASELINE_MODEL_NAME, "label": label, "confidence": scores[label], "scores": scores}

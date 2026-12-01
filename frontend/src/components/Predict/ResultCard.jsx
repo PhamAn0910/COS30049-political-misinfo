@@ -5,6 +5,7 @@
 import React from 'react';
 import ConfidenceGauge from './ConfidenceGauge.jsx';
 import SpreadRiskBadge from './SpreadRiskBadge.jsx';
+import ModelComparison from './ModelComparison.jsx';
 
 export default function ResultCard({ result }) {
   if (!result) return null;
@@ -42,6 +43,7 @@ export default function ResultCard({ result }) {
         </div>
         <ConfidenceGauge score={result.veracity_score} isMisinfo={isMisinfo} />
       </div>
+      <ModelComparison result={result} />
     </div>
   );
 }
