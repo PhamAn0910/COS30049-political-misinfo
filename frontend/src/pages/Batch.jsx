@@ -1,6 +1,7 @@
 // Role/Owner: Member 3 (Analytics, Graph & Visualization Lead)
 // Core Responsibility: Batch analysis page: upload a CSV, check it, run the model on every row, visualise and export the results
-// Key Interface/Contract: Integrates `useBatchPredict` (POST /api/predict/batch, POST /api/network/build) with Recharts charts,
+// Key Interface/Contract: Integrates `useBatchSession` (the app-wide `useBatchPredict` state: POST /api/predict/batch,
+//   POST /api/network/build, kept when the user visits another page) with Recharts charts,
 //   CSV export and, for files with user_id and reply_to_user_id columns, a live `NetworkGraph` of who replied to whom
 
 import React, { useMemo, useRef, useState } from 'react';
@@ -9,7 +10,7 @@ import { Upload, Download, Play, Square, RotateCcw } from 'lucide-react';
 import ChartCard from '../components/Charts/ChartCard.jsx';
 import NetworkGraph from '../components/Charts/NetworkGraph.jsx';
 import { COLORS, tooltipProps } from '../components/Charts/chartTheme.js';
-import { useBatchPredict } from '../hooks/useBatchPredict.js';
+import { useBatchSession } from '../hooks/batchSession.jsx';
 import { MAX_ROWS, MAX_TEXT_LENGTH, DEMO_NETWORK_CSV, resultsToCsv, sampleCsv } from '../utils/batchCsv.js';
 import { downloadTextFile } from '../utils/download.js';
 import TwoToneTitle from '../components/common/TwoToneTitle.jsx';
@@ -143,7 +144,7 @@ export default function Batch() {
   const {
     fileName, rows, parseError, notice, network, results, running, progress, error, graph, communities,
     loadFile, run, cancel, reset, buildCommunities,
-  } = useBatchPredict();
+  } = useBatchSession();
   const inputRef = useRef(null);
   const [dragging, setDragging] = useState(false);
   const [filter, setFilter] = useState('all');
