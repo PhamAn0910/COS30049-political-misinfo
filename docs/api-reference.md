@@ -19,6 +19,7 @@ marked with `...`.
 | GET | [`/api/cascades/network`](#get-apicascadesnetwork) | User interaction graph sample |
 | GET | [`/api/cascades/communities`](#get-apicascadescommunities) | Louvain communities with the most false-rumour activity |
 | GET | [`/api/cascades/communities/summary`](#get-apicascadescommunitiessummary) | Headline Louvain numbers |
+| POST | [`/api/network/build`](#post-apinetworkbuild) | Louvain communities of a reply network sent by the client |
 
 ## Errors
 
@@ -130,7 +131,8 @@ Deletes every stored check. Response `200`:
 
 ## POST /api/predict/batch
 
-Classifies up to 100 claims in one request. The React batch page splits a CSV of up to 500 rows into requests of 50.
+Classifies up to 100 claims in one request. The React batch page splits a CSV of up to 500 rows into requests of 50
+(20 when the file has conversation columns, so its reply graph visibly grows).
 A bad row does not fail the request: it comes back with `status: "error"` and a reason, and the other rows are still
 analysed. Results keep the request order.
 
@@ -254,3 +256,59 @@ Response `200`:
 ```json
 { "communities": 143, "modularity": 0.8707, "false_share_overall": 0.0642 }
 ```
+
+## POST /api/network/build
+
+Builds an undirected reply graph from users and reply links sent by the client and groups the users into Louvain
+communities (seed 42, resolution 1.0, as in notebook 06). The Batch page calls it once a run on a CSV with `user_id` and
+`reply_to_user_id` columns ends, sending every user with at least one scored post. Replies in both directions between
+two users add up to one link. Communities are numbered from the largest (0); a user with no links is its own community.
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| `users` | array | yes | 1 to 2000 users, each id listed once |
+| `users[].id` | string | yes | 1 to 64 characters: letters, digits, `_ . : -` |
+| `users[].veracity` | string | yes | `factual` or `misinformation` (the model flagged at least one of the user's posts) |
+| `edges` | array | no | up to 5000 links; both ends must be in `users`, and a user cannot link to itself |
+| `edges[].source`, `edges[].target` | string | yes | user ids |
+| `edges[].weight` | number | no | more than 0, default 1: replies from source to target |
+
+Request:
+
+```json
+{
+  "users": [
+    { "id": "u001", "veracity": "factual" },
+    { "id": "u002", "veracity": "misinformation" },
+    { "id": "u003", "veracity": "factual" }
+  ],
+  "edges": [
+    { "source": "u002", "target": "u001", "weight": 1 },
+    { "source": "u001", "target": "u002", "weight": 2 },
+    { "source": "u003", "target": "u001", "weight": 1 }
+  ]
+}
+```
+
+Response `200`:
+
+```json
+{
+  "nodes": [
+    { "id": "u001", "label": "u001", "community": 0, "veracity": "factual", "degree": 2 },
+    { "id": "u002", "label": "u002", "community": 0, "veracity": "misinformation", "degree": 1 },
+    { "id": "u003", "label": "u003", "community": 0, "veracity": "factual", "degree": 1 }
+  ],
+  "edges": [
+    { "source": "u001", "target": "u002", "weight": 3.0 },
+    { "source": "u001", "target": "u003", "weight": 1.0 }
+  ],
+  "communities": 1,
+  "modularity": 0.0
+}
+```
+
+`nodes` and `edges` have the same shape as `/api/cascades/network`, plus `degree` (distinct users linked). `modularity`
+is 0 when there are no links. Bad input returns `422`, and the message names the first offending item, for example
+`"Value error, edges[0]: user id 'u009' is not in the users list."`. The other checks give
+`"users[2]: user id 'a' is listed more than once."` and `"edges[1]: a user cannot be linked to itself ('b')."`.

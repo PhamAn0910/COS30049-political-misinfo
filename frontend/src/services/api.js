@@ -45,5 +45,7 @@ export const getCommunitySummaryApi = () =>
   apiClient.get("/cascades/communities/summary");
 export const predictBatchApi = (items) =>
   apiClient.post("/predict/batch", { items }, { timeout: 60000 });
+export const buildNetworkApi = (users, edges) =>
+  apiClient.post("/network/build", { users, edges }, { timeout: 30000 });
 
 export default apiClient;

@@ -2,6 +2,8 @@
 // Core Responsibility: D3 force-directed graph of user interactions and echo chambers (zoom, pan, drag, hover highlight, tooltip, click-to-select)
 // Key Interface/Contract: Accepts `{ nodes, edges, colorBy, searchTerm, selectedId, onSelect }`.
 //   nodes: { id, label, community, veracity }   edges: { source, target, weight }   (the shape returned by GET /api/cascades/network)
+//   Optional, used by the Batch page's live graph: `title`, `keepLayout` (new data keeps node positions and zoom, and the
+//   layout settles on screen instead of jumping), `communityLabels`, `veracityText` and `nodeNote(node)` for the tooltip.
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import * as d3 from 'd3';
@@ -10,6 +12,10 @@ import { COLORS, TOOLTIP, communityColor } from './chartTheme.js';
 import { downloadTextFile } from '../../utils/download.js';
 
 const VERACITY_COLOR = { factual: COLORS.good, misinformation: COLORS.bad };
+const DEFAULT_VERACITY_TEXT = {
+  misinformation: 'Joined at least one false-rumour thread',
+  factual: 'No false-rumour threads',
+};
 
 export default function NetworkGraph({
   nodes = [],
@@ -18,6 +24,12 @@ export default function NetworkGraph({
   searchTerm = '',
   selectedId = null,
   onSelect,
+  title = 'User Interaction & Echo Chamber Graph (PHEME)',
+  keepLayout = false,
+  communityLabels = true,
+  veracityText = DEFAULT_VERACITY_TEXT,
+  nodeNote,
+  emptyText = 'No users match the current filters.',
 }) {
   const containerRef = useRef(null);
   const svgRef = useRef(null);
@@ -26,6 +38,7 @@ export default function NetworkGraph({
   const hoverRef = useRef(null);         // id of the node under the mouse
   const propsRef = useRef({});           // latest props, readable from inside D3 callbacks
   const onSelectRef = useRef(onSelect);
+  const positionsRef = useRef(new Map()); // last known x/y per node id, used when `keepLayout` is on
   const [size, setSize] = useState({ w: 0, h: 0 });
   const [tip, setTip] = useState(null);  // tooltip state: { x, y, node }
 
@@ -58,6 +71,15 @@ export default function NetworkGraph({
     // D3 changes the objects it receives (adds x/y and swaps link ids for node objects),
     // so it works on copies and the data held by React stays untouched.
     const simNodes = nodes.map((n) => ({ ...n, degree: 0, strength: 0 }));
+    const placed = keepLayout ? positionsRef.current : new Map();
+    simNodes.forEach((n) => {
+      const p = placed.get(n.id);
+      if (p) {
+        n.x = p.x;
+        n.y = p.y;
+      }
+    });
+    const resumed = simNodes.some((n) => n.x !== undefined); // part of this graph was already on screen
     const ids = new Set(simNodes.map((n) => n.id));
     const simLinks = edges.filter((e) => ids.has(e.source) && ids.has(e.target)).map((e) => ({ ...e }));
 
@@ -74,6 +96,17 @@ export default function NetworkGraph({
       neighbors.get(l.source).add(l.target);
       neighbors.get(l.target).add(l.source);
     });
+
+    // A newcomer starts next to a neighbour that is already on screen (or near the middle), so it grows out of the graph.
+    if (resumed) {
+      simNodes.forEach((n, i) => {
+        if (n.x !== undefined) return;
+        const anchor = [...neighbors.get(n.id)].map((id) => byId.get(id)).find((m) => m.x !== undefined);
+        const angle = i * 2.39996; // golden angle: neighbouring newcomers spread out instead of stacking
+        n.x = (anchor ? anchor.x : w / 2) + 12 * Math.cos(angle);
+        n.y = (anchor ? anchor.y : h / 2) + 12 * Math.sin(angle);
+      });
+    }
 
     // Bigger circle = more connected user.
     const maxDegree = d3.max(simNodes, (d) => d.degree) || 1;
@@ -107,6 +140,7 @@ export default function NetworkGraph({
       .on('zoom', (event) => root.attr('transform', event.transform));
     svg.call(zoom).on('dblclick.zoom', null);
     zoomRef.current = zoom;
+    if (keepLayout) root.attr('transform', d3.zoomTransform(svgEl)); // keep the user's zoom and pan across updates
     svg.on('click', () => onSelectRef.current?.(null)); // click on empty space clears the selection
 
     const communityNodes = d3.group(simNodes, (d) => d.community);
@@ -120,6 +154,7 @@ export default function NetworkGraph({
       .attr('font-weight', 600)
       .attr('fill', COLORS.tfidf)
       .attr('pointer-events', 'none')
+      .attr('display', communityLabels ? null : 'none')
       .text((c) => `Community ${c}`);
 
     const link = root
@@ -213,17 +248,25 @@ export default function NetworkGraph({
       communityLabel
         .attr('x', (c) => d3.mean(communityNodes.get(c), (n) => n.x))
         .attr('y', (c) => d3.min(communityNodes.get(c), (n) => n.y) - 14);
+      if (keepLayout) simNodes.forEach((n) => positionsRef.current.set(n.id, { x: n.x, y: n.y }));
     }
 
-    for (let i = 0; i < 150; i += 1) simulation.tick(); // settle the layout before the first paint
-    ticked();
-    applyStyles();
-    simulation.on('tick', ticked); // from now on only dragging wakes the simulation up
+    if (resumed) {
+      // Part of the graph is already on screen: let it settle visibly from where it was instead of jumping.
+      ticked();
+      applyStyles();
+      simulation.on('tick', ticked).alpha(0.5).restart();
+    } else {
+      for (let i = 0; i < 150; i += 1) simulation.tick(); // settle the layout before the first paint
+      ticked();
+      applyStyles();
+      simulation.on('tick', ticked); // from now on only dragging wakes the simulation up
+    }
 
     return () => {
       simulation.stop();
     };
-  }, [nodes, edges, size]);
+  }, [nodes, edges, size, keepLayout, communityLabels]);
 
   // 3) Colour mode, search text or selection changed: repaint only, do not rebuild the layout.
   useEffect(() => {
@@ -262,7 +305,7 @@ export default function NetworkGraph({
     <div className="rounded-card bg-surface">
       <div className="flex items-center justify-between border-b border-line px-4 py-2">
         <h4 className="text-sm font-semibold text-fg-secondary">
-          User Interaction & Echo Chamber Graph (PHEME)
+          {title}
         </h4>
         <div className="flex gap-1">
           <button type="button" className={buttonClass} onClick={() => zoomBy(1.4)} title="Zoom in" aria-label="Zoom in">
@@ -285,7 +328,7 @@ export default function NetworkGraph({
 
         {nodes.length === 0 && (
           <div className="absolute inset-0 flex items-center justify-center text-sm text-fg-hint">
-            No users match the current filters.
+            {emptyText}
           </div>
         )}
 
@@ -301,10 +344,11 @@ export default function NetworkGraph({
             }}
           >
             <div className="font-semibold">{tip.node.label}</div>
-            <div>Community {tip.node.community}</div>
+            {communityLabels && <div>Community {tip.node.community}</div>}
             <div style={{ color: tip.node.veracity === 'misinformation' ? TOOLTIP.bad : TOOLTIP.good }}>
-              {tip.node.veracity === 'misinformation' ? 'Joined at least one false-rumour thread' : 'No false-rumour threads'}
+              {veracityText[tip.node.veracity]}
             </div>
+            {nodeNote && <div>{nodeNote(tip.node)}</div>}
             <div>
               {tip.node.degree} reply links, {tip.node.strength} replies exchanged
             </div>
