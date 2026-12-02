@@ -14,13 +14,39 @@ far it might spread. A React front end talks to a FastAPI back end, which runs t
 | Page | URL | What you can do |
 |---|---|---|
 | Check a claim | `/` | Type or pick a sample claim, get the verdict, confidence, spread risk and the TF-IDF verdict side by side. Every check is added to a "Recent checks" table and a chart that update straight away; the list can be exported as CSV or cleared. |
-| Batch check | `/batch` | Upload a CSV of up to 500 claims, see a verdict split and spread-risk chart, filter and sort the table, export the results. |
+| Batch check | `/batch` | Upload a CSV of up to 500 claims, see a verdict split and spread-risk chart, filter and sort the table, export the results. A CSV that also says who replied to whom grows a reply-network graph while it is scored, then shows its Louvain communities. |
 | Model insights | `/model` | Test-set scores, radar chart, confusion matrix, scores on unseen news events, cascades per event and the most misinformation-prone communities. |
 | Echo chambers | `/network` | Zoom, pan, drag, filter and search a D3 graph of users and replies; export it as SVG. |
 | About | `/about` | How the system works and what its limits are. |
 
 Every page has its own URL, so refresh, the Back button and shared links work. The menu folds into a button on
 screens narrower than 768 px, and the moon/sun button in the top bar switches between light and dark mode.
+
+### Batch CSV format
+
+The first line names the columns. Only `text` is required; old files with just `text`, `followers` and `verified` work
+as before.
+
+| Column | Required | Meaning |
+|---|---|---|
+| `text` (or `claim`, `tweet`, `content`, `statement`) | yes | The post to check, up to 5000 characters |
+| `followers` | no | Author's follower count, a whole number |
+| `verified` | no | `true`/`false` (also yes/no, 1/0) |
+| `user_id` | for the graph | Who posted it: letters, digits and `_ . : -`, up to 64 characters |
+| `reply_to_user_id` | for the graph | Whom it replies to; empty for a thread's first post. Must be a `user_id` that appears in the file |
+| `thread_id` | no | Conversation the post belongs to (same id rules) |
+| `minutes_after_source` | no | Minutes since the thread's first post, 0 or more |
+
+With both `user_id` and `reply_to_user_id`, the rows are sent in chunks of 20 and a user appears in the graph as soon as
+one of their posts is scored (red when the model flagged any of them). When the run ends the page calls
+`POST /api/network/build` and the graph can be coloured by community. A row with a bad id or a reply to a user who is
+not in the file is listed with its spreadsheet row number and skipped.
+
+The "Download demo dataset" link on the Batch page gives `frontend/public/samples/pheme-network-demo.csv`: 305 real
+tweets from six PHEME threads in the test split (never seen in training), with user ids replaced by `u001`, `u002`, ...
+and handles and links masked as `@USER` and `[URL]`. PHEME is CC BY 4.0
+(https://doi.org/10.6084/m9.figshare.6392078.v1). `python backend/scripts/build_demo_network_csv.py` rebuilds it from the
+raw release.
 
 ## Folder layout
 
@@ -122,6 +148,7 @@ Tests that need the real DistilBERT file are skipped when it is missing. Fronten
 | GET | `/api/cascades/network` | User interaction graph sample |
 | GET | `/api/cascades/communities` | Communities with the most false-rumour activity |
 | GET | `/api/cascades/communities/summary` | Headline Louvain numbers |
+| POST | `/api/network/build` | Louvain communities of a reply network sent by the client |
 
 Request and response examples for each one are in [docs/api-reference.md](docs/api-reference.md). A quick test:
 
