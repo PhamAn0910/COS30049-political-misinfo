@@ -1,14 +1,16 @@
 // Role/Owner: Member 3 (Analytics, Graph & Visualization Lead)
 // Core Responsibility: Batch analysis page: upload a CSV, check it, run the model on every row, visualise and export the results
-// Key Interface/Contract: Integrates `useBatchPredict` (POST /api/predict/batch) with Recharts charts and CSV export
+// Key Interface/Contract: Integrates `useBatchPredict` (POST /api/predict/batch, POST /api/network/build) with Recharts charts,
+//   CSV export and, for files with user_id and reply_to_user_id columns, a live `NetworkGraph` of who replied to whom
 
 import React, { useMemo, useRef, useState } from 'react';
 import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip, Legend, BarChart, Bar, XAxis, YAxis, CartesianGrid } from 'recharts';
 import { Upload, Download, Play, Square, RotateCcw } from 'lucide-react';
 import ChartCard from '../components/Charts/ChartCard.jsx';
+import NetworkGraph from '../components/Charts/NetworkGraph.jsx';
 import { COLORS, tooltipProps } from '../components/Charts/chartTheme.js';
 import { useBatchPredict } from '../hooks/useBatchPredict.js';
-import { MAX_ROWS, MAX_TEXT_LENGTH, resultsToCsv, sampleCsv } from '../utils/batchCsv.js';
+import { MAX_ROWS, MAX_TEXT_LENGTH, DEMO_NETWORK_CSV, resultsToCsv, sampleCsv } from '../utils/batchCsv.js';
 import { downloadTextFile } from '../utils/download.js';
 import TwoToneTitle from '../components/common/TwoToneTitle.jsx';
 import Kpi from '../components/common/Kpi.jsx';
@@ -25,6 +27,106 @@ const RISK_COLORS = { High: COLORS.bad, Moderate: COLORS.warn, Low: COLORS.good 
 const buttonClass =
   'inline-flex items-center gap-2 rounded-control px-3 py-2 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-50';
 
+// In the batch graph a node's colour is the model's verdict on that user's own posts.
+const VERDICT_TEXT = {
+  misinformation: 'At least one post flagged as misinformation',
+  factual: 'No post flagged as misinformation',
+};
+const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+const postNote = (n) => `${n.flagged} of ${plural(n.posts, 'scored post')} flagged`;
+
+function LegendDot({ color, children }) {
+  return (
+    <span className="inline-flex items-center gap-1.5">
+      <span className="inline-block h-3 w-3 rounded-full" style={{ background: color }} />
+      {children}
+    </span>
+  );
+}
+
+// The reply network of a conversation file: grows while the batch runs, then gets Louvain communities.
+function ReplyNetwork({ graph, communities, running, onRetry }) {
+  const [colorBy, setColorBy] = useState('veracity');
+  const [selected, setSelected] = useState(null);
+  const ready = communities.status === 'done';
+  const mode = ready ? colorBy : 'veracity'; // community colours only exist once Louvain has run
+  const selectedNode = selected && graph.nodes.find((n) => n.id === selected.id);
+  const flaggedUsers = graph.nodes.filter((n) => n.veracity === 'misinformation').length;
+
+  return (
+    <section aria-labelledby="reply-network-title" className="space-y-3">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 id="reply-network-title" className="text-lg font-semibold text-fg">Reply network</h2>
+          <p className="mt-1 max-w-[70ch] text-xs text-fg-subtle" aria-live="polite">
+            {plural(graph.nodes.length, 'user')}, {plural(graph.edges.length, 'reply link')}, {plural(flaggedUsers, 'user')} with a flagged post.
+            {running && ' A user appears as soon as one of their posts is scored.'}
+            {communities.status === 'building' && ' Finding communities...'}
+            {ready && ` Louvain found ${communities.count} communities (modularity Q = ${communities.modularity.toFixed(3)}).`}
+          </p>
+        </div>
+        <div className="flex items-center gap-1 text-xs font-semibold text-fg-subtle">
+          Colour by
+          {[['veracity', 'Verdict'], ['community', 'Community']].map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setColorBy(id)}
+              disabled={id === 'community' && !ready}
+              title={id === 'community' && !ready ? 'Available when the run has finished' : undefined}
+              className={`${buttonClass} min-h-11 ${mode === id ? 'bg-accent text-on-accent' : 'border border-line-strong text-fg-muted'}`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {communities.status === 'error' && (
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-2 rounded-control border border-misinfo-line bg-misinfo-wash p-3 text-sm text-misinfo-title">
+          <span>Could not find the communities: {communities.error}</span>
+          <button type="button" onClick={onRetry} className={`${buttonClass} border border-line-strong`}>
+            <RotateCcw size={12} /> Retry
+          </button>
+        </div>
+      )}
+
+      <NetworkGraph
+        nodes={graph.nodes}
+        edges={graph.edges}
+        colorBy={mode}
+        selectedId={selectedNode ? selectedNode.id : null}
+        onSelect={setSelected}
+        keepLayout
+        title="Who replied to whom in your file"
+        communityLabels={ready}
+        veracityText={VERDICT_TEXT}
+        nodeNote={postNote}
+        emptyText={running ? 'Waiting for the first scored rows...' : 'No user has a scored post yet.'}
+      />
+
+      <div className="flex flex-wrap items-center gap-4 text-xs text-fg-subtle">
+        {mode === 'veracity' ? (
+          <>
+            <LegendDot color={COLORS.bad}>At least one post flagged as misinformation</LegendDot>
+            <LegendDot color={COLORS.good}>No post flagged</LegendDot>
+          </>
+        ) : (
+          <span>Fill colour = community; the ring shows the verdict (red ring = a post was flagged).</span>
+        )}
+        <span>Bigger circle = more people replied with. Hover, drag, scroll to zoom, click to focus a user.</span>
+      </div>
+
+      {selectedNode && (
+        <p className="text-xs text-fg-secondary">
+          <strong>{selectedNode.id}</strong>: {postNote(selectedNode)}, {plural(selected.degree, 'reply link')}
+          {ready && `, community ${selectedNode.community}`}.
+        </p>
+      )}
+    </section>
+  );
+}
+
 
 function Verdict({ row }) {
   if (row.status === 'pending') return <span className="text-fg-hint">Not analysed</span>;
@@ -38,7 +140,10 @@ function Verdict({ row }) {
 }
 
 export default function Batch() {
-  const { fileName, rows, parseError, results, running, progress, error, loadFile, run, cancel, reset } = useBatchPredict();
+  const {
+    fileName, rows, parseError, notice, network, results, running, progress, error, graph, communities,
+    loadFile, run, cancel, reset, buildCommunities,
+  } = useBatchPredict();
   const inputRef = useRef(null);
   const [dragging, setDragging] = useState(false);
   const [filter, setFilter] = useState('all');
@@ -106,13 +211,31 @@ export default function Batch() {
           <code className="mx-1 rounded bg-muted px-1">followers</code> and
           <code className="mx-1 rounded bg-muted px-1">verified</code> (optional).
         </p>
-        <button
-          type="button"
-          onClick={() => downloadTextFile('sample-claims.csv', sampleCsv(), 'text/csv;charset=utf-8')}
-          className="mt-2 min-h-11 text-xs font-semibold text-accent-text underline-offset-2 hover:underline"
-        >
-          Download a sample CSV
-        </button>
+        <p className="mt-2 max-w-[70ch] text-sm text-fg-subtle">
+          Research teams with a full conversation dataset can add
+          <code className="mx-1 rounded bg-muted px-1">user_id</code> and
+          <code className="mx-1 rounded bg-muted px-1">reply_to_user_id</code>
+          (and optionally <code className="mx-1 rounded bg-muted px-1">thread_id</code>,
+          <code className="mx-1 rounded bg-muted px-1">minutes_after_source</code>): a reply network then grows on screen as the rows
+          are scored, and its communities are found at the end.
+        </p>
+        <div className="mt-2 flex flex-wrap gap-x-6">
+          <button
+            type="button"
+            onClick={() => downloadTextFile('sample-claims.csv', sampleCsv(), 'text/csv;charset=utf-8')}
+            className="min-h-11 text-xs font-semibold text-accent-text underline-offset-2 hover:underline"
+          >
+            Download a sample CSV
+          </button>
+          <a
+            href={DEMO_NETWORK_CSV}
+            download="pheme-network-demo.csv"
+            title="305 real tweets from six PHEME test threads, users anonymised"
+            className="inline-flex min-h-11 items-center text-xs font-semibold text-accent-text underline-offset-2 hover:underline"
+          >
+            Download demo dataset (conversations)
+          </a>
+        </div>
       </div>
 
       {/* Upload zone: click, press Enter, or drop a file */}
@@ -162,6 +285,12 @@ export default function Batch() {
         </div>
       )}
 
+      {notice && (
+        <div role="status" className="rounded-control border border-line p-3 text-sm text-fg-secondary">
+          {notice}
+        </div>
+      )}
+
       {/* Check result before running */}
       {rows.length > 0 && !results && (
         <div className="rounded-card border border-line p-4 text-sm">
@@ -169,6 +298,12 @@ export default function Batch() {
             <strong>{rows.length}</strong> rows read: <strong>{ready}</strong> ready
             {problems > 0 && <>, <strong className="text-caution-text">{problems}</strong> with a problem (they will be skipped)</>}.
           </p>
+          {network && (
+            <p className="mt-1 text-xs text-fg-subtle">
+              Conversation columns found: a reply network of {new Set(rows.filter((r) => !r.error).map((r) => r.userId)).size} users
+              will grow while the rows are scored.
+            </p>
+          )}
           {problems > 0 && (
             <p className="mt-1 text-xs text-fg-subtle">Row numbers match your spreadsheet, where row 1 is the header.</p>
           )}
@@ -216,6 +351,10 @@ export default function Batch() {
         <div role="alert" className="rounded-control border border-misinfo-line bg-misinfo-wash p-3 text-sm text-misinfo-title">
           {error} The rows finished before the problem are shown below. Check that the backend is running, then try again.
         </div>
+      )}
+
+      {network && graph && (
+        <ReplyNetwork graph={graph} communities={communities} running={running} onRetry={() => buildCommunities(graph)} />
       )}
 
       {/* Results */}
