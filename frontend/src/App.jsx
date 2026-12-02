@@ -8,6 +8,7 @@ import Header from "./components/Layout/Header.jsx";
 import Footer from "./components/Layout/Footer.jsx";
 import { APP_NAME, NAV_ITEMS } from "./components/Layout/navItems.js";
 import ErrorBoundary from "./components/common/ErrorBoundary.jsx";
+import { BatchProvider } from "./hooks/batchSession.jsx";
 import Dashboard from "./pages/Dashboard.jsx";
 import Analytics from "./pages/Analytics.jsx";
 import Network from "./pages/Network.jsx";
@@ -47,16 +48,19 @@ export default function App() {
       <RouteEffects />
       <Header />
       <main id="main" className="mx-auto w-full max-w-7xl flex-1 px-4 pb-10 pt-4 md:px-6">
-        {/* Keyed by URL, so a crash on one page is cleared by moving to another page. */}
-        <ErrorBoundary key={pathname}>
-          <Routes>
-            {NAV_ITEMS.map(({ path }) => {
-              const Page = PAGES[path];
-              return <Route key={path} path={path} element={<Page />} />;
-            })}
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </ErrorBoundary>
+        {/* The batch analysis lives above the routes, so it survives moving to another page and back. */}
+        <BatchProvider>
+          {/* Keyed by URL, so a crash on one page is cleared by moving to another page. */}
+          <ErrorBoundary key={pathname}>
+            <Routes>
+              {NAV_ITEMS.map(({ path }) => {
+                const Page = PAGES[path];
+                return <Route key={path} path={path} element={<Page />} />;
+              })}
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </ErrorBoundary>
+        </BatchProvider>
       </main>
       <Footer />
     </div>
