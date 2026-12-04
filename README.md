@@ -59,6 +59,7 @@ raw release.
 | `backend/tests/` | pytest suite for the API, models and helpers |
 | `backend/notebooks/` | Assignment 2 notebooks 01 to 07 that built the data and models |
 | `docs/api-reference.md` | Every endpoint with its request and response JSON |
+| `extension/` | Chrome extension (Manifest V3) that checks highlighted text on any page through `POST /api/predict` |
 
 ## Requirements
 
@@ -133,6 +134,31 @@ python -m pytest -q
 
 Tests that need the real DistilBERT file are skipped when it is missing. Frontend changes are checked with
 `npm run build`, and new screens follow [docs/design-guidelines.md](docs/design-guidelines.md).
+
+## 6. Chrome extension (optional)
+
+`extension/` checks text on any web page, the way Google Translate works on a selection. It calls the same
+`POST /api/predict` as the web app, so the backend from step 3 must be running.
+
+1. Open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and pick the `extension/` folder.
+2. On any page, highlight a claim. Then either click the small yellow button that appears next to it, or right-click
+   and choose **Check "…" for misinformation**. A card under the text shows the verdict, the confidence and the TF-IDF
+   result.
+3. The toolbar icon opens a box where you can paste text. Pages that cannot show the card (Chrome's PDF viewer,
+   `chrome://` pages, the Web Store) open this box with the highlighted text filled in.
+
+The extension's **Settings** page (right-click the toolbar icon, then **Options**) sets the backend URL (default
+`http://localhost:8000`) and turns the yellow button off. Saving a URL that is not on `localhost` asks Chrome for access
+to that site. After editing the extension's files, click the reload icon on its card in `chrome://extensions` and
+refresh any open pages.
+
+What to keep in mind:
+
+- The text must be 5 to 5000 characters, the same limits as the web app.
+- The model was trained on short political claims and tweets. Long passages or other topics give less reliable
+  results, and the card says so.
+- Spread risk is not shown, because a selection carries no follower count or verified status.
+- Every check is also added to the web app's "Recent checks", since it goes through the same endpoint.
 
 ## API
 

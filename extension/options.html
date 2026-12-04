@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Misinfo Check settings</title>
+  <link rel="stylesheet" href="pages.css">
+</head>
+<body class="options">
+  <main class="stack">
+    <h1><span>Misinfo Check</span><span class="second">settings</span></h1>
+    <form id="form" class="stack">
+      <div class="stack tight">
+        <label for="backendUrl" class="label">Backend URL</label>
+        <input id="backendUrl" type="url" required placeholder="http://localhost:8000" spellcheck="false">
+        <p class="hint">Where the FastAPI backend runs. The extension calls <code>POST /api/predict</code> there.</p>
+      </div>
+      <label class="check">
+        <input id="floatingButton" type="checkbox">
+        <span>Show a check button next to highlighted text</span>
+      </label>
+      <div class="row start">
+        <button type="submit" class="primary">Save</button>
+        <button type="button" id="test">Test connection</button>
+      </div>
+      <p id="status" class="hint" role="status" aria-live="polite"></p>
+    </form>
+  </main>
+  <script src="shared/settings.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Misinfo Check</title>
+  <link rel="stylesheet" href="pages.css">
+</head>
+<body class="popup">
+  <form id="form" class="stack">
+    <label for="text" class="label">Paste or type a claim</label>
+    <textarea id="text" rows="5" maxlength="5000" placeholder="e.g. Officials confirmed the vote count was changed overnight"></textarea>
+    <div class="row">
+      <span id="count" class="hint">0 / 5000</span>
+      <button type="submit" class="primary">Check</button>
+    </div>
+  </form>
+  <div id="result"></div>
+  <p class="hint footer">Tip: highlight text on any page and right-click, or use the yellow button. <a href="#" id="settings">Settings</a></p>
+  <script src="shared/settings.js"></script>
+  <script src="shared/render.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
