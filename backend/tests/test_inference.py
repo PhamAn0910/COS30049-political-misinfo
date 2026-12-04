@@ -87,10 +87,10 @@ def test_quantized_state_dict_round_trip(tiny_model, tokenizer, tmp_path):
     assert loaded_tokenizer("first claim")["input_ids"] == tokenizer("first claim")["input_ids"]
 
 
-def test_resolve_model_path_is_repo_root_relative():
+def test_resolve_model_path_is_repo_root_relative(tmp_path):
     assert resolve_model_path("backend/models/x.pt") == inference.REPO_ROOT / "backend" / "models" / "x.pt"
-    assert resolve_model_path("/abs/x.pt").as_posix() == "/abs/x.pt"
-
+    absolute = tmp_path / "x.pt"  # a real absolute path on any OS (Windows needs a drive letter)
+    assert resolve_model_path(str(absolute)) == absolute
 
 def test_load_models_without_artifacts_does_not_raise(missing_model_path):
     models = load_models()
